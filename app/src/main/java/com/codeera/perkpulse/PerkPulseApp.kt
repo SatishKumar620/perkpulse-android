@@ -1,0 +1,27 @@
+package com.codeera.perkpulse
+
+import android.app.Application
+import com.codeera.perkpulse.data.ads.AdConfigRepository
+import com.codeera.perkpulse.data.ads.AdManager
+import com.codeera.perkpulse.data.auth.AuthRepository
+import com.codeera.perkpulse.data.auth.DemoAuthRepository
+import com.codeera.perkpulse.data.storage.LocalStore
+
+class PerkPulseApp : Application() {
+    lateinit var localStore: LocalStore
+        private set
+    lateinit var authRepository: AuthRepository
+        private set
+    lateinit var adConfigRepository: AdConfigRepository
+        private set
+    lateinit var adManager: AdManager
+        private set
+
+    override fun onCreate() {
+        super.onCreate()
+        localStore = LocalStore(this)
+        authRepository = DemoAuthRepository()
+        adConfigRepository = AdConfigRepository(this)
+        adManager = AdManager()
+    }
+}

@@ -1,0 +1,53 @@
+{
+  "configVersion": 1,
+  "activeRewardedProvider": "DEMO",
+  "waterfallOrder": ["ADMOB", "UNITY_ADS", "APPLOVIN_MAX", "DEMO"],
+  "activeOfferwallProvider": "OFFERWALL",
+  "testMode": true,
+  "dailyRewardedAdCap": 15,
+  "cooldownSeconds": 30,
+  "coinsPerRewardedAd": 25,
+  "voucherPointsPerOfferwallTask": 60,
+  "providers": {
+    "ADMOB": {
+      "enabled": true,
+      "appId": "ca-app-pub-3940256099942544~3347511713",
+      "rewardedPlacementId": "ca-app-pub-3940256099942544/5224354917",
+      "apiEndpoint": "",
+      "allowsVoucherPoints": false,
+      "notes": "Google AdMob official test IDs. Policy strictly restricts rewarded ads to non-monetary in-app perks ONLY."
+    },
+    "UNITY_ADS": {
+      "enabled": true,
+      "appId": "14851",
+      "rewardedPlacementId": "Rewarded_Android",
+      "apiEndpoint": "",
+      "allowsVoucherPoints": false,
+      "notes": "Unity Ads rewarded inventory policy restricts real-world rewards unless written approval is obtained from Unity."
+    },
+    "APPLOVIN_MAX": {
+      "enabled": false,
+      "appId": "YOUR_APPLOVIN_SDK_KEY",
+      "rewardedPlacementId": "YOUR_REWARDED_AD_UNIT_ID",
+      "apiEndpoint": "",
+      "allowsVoucherPoints": false,
+      "notes": "Configure via AppLovin MAX mediation dashboard for waterfall bidding across multiple networks."
+    },
+    "OFFERWALL": {
+      "enabled": true,
+      "appId": "YOUR_OFFERWALL_APP_ID",
+      "rewardedPlacementId": "default_offerwall",
+      "apiEndpoint": "https://your-backend.example.com/api/v1/offerwall/postback",
+      "allowsVoucherPoints": true,
+      "notes": "Compliant offerwall/survey partner slot (e.g., Tapjoy, Adjoe, Ayet-Studios, AdGate). Requires Server-Side Verification (SSV)."
+    },
+    "DEMO": {
+      "enabled": true,
+      "appId": "demo-app",
+      "rewardedPlacementId": "demo-rewarded",
+      "apiEndpoint": "",
+      "allowsVoucherPoints": false,
+      "notes": "Safe local simulator for development and testing without risking invalid traffic bans."
+    }
+  }
+}

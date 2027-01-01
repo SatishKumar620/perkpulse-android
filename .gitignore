@@ -1,0 +1,28 @@
+# Gradle
+.gradle/
+build/
+**/build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Local configuration
+local.properties
+*.iml
+.idea/
+.DS_Store
+
+# Signing & Secrets (NEVER commit these!)
+*.jks
+*.keystore
+keystore.properties
+google-services.json
+app/google-services.json
+secrets.properties
+.env
+
+# Generated APK / AAB
+*.apk
+*.aab
+
+# Logs
+*.log
+hs_err_pid*
