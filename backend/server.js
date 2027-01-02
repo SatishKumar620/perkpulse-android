@@ -14,7 +14,7 @@ const PROJECT_ID = process.env.GCP_PROJECT_ID || process.env.GOOGLE_CLOUD_PROJEC
 const DATABASE_ID = process.env.FIRESTORE_DATABASE_ID || "perkpulse-db";
 const REGION = process.env.CLOUD_RUN_REGION || "asia-southeast1";
 const SSV_SECRET = process.env.OFFERWALL_SSV_SECRET || "";
-const SUPPORT_EMAIL = process.env.SUPPORT_EMAIL || "support@yourdomain.com";
+const SUPPORT_EMAIL = process.env.SUPPORT_EMAIL || "satishverma62044@gmail.com";
 
 if (!admin.apps.length) {
   admin.initializeApp({ projectId: PROJECT_ID });
@@ -70,7 +70,10 @@ function pageShell(title, bodyHtml) {
 <body>
   <main>
     ${bodyHtml}
-    <footer>Rewardix is an independent app and is not affiliated with, endorsed by, or sponsored by Google LLC, Google Play, Meta, X Corp., or Garena / Free Fire.</footer>
+    <footer>
+      Developer &amp; Support: <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a><br/>
+      Rewardix is an independent app and is not affiliated with, endorsed by, or sponsored by Google LLC, Google Play, Meta, X Corp., or Garena / Free Fire.
+    </footer>
   </main>
 </body>
 </html>`;
@@ -122,14 +125,14 @@ app.get("/privacy", (_req, res) => {
     <h2>1. Data Collected</h2>
     <ul>
       <li>Sign-in account details from your chosen provider (Google, Facebook, X, or email).</li>
-      <li>Profile fields you choose inside the app (display name, username, emoji avatar, region).</li>
+      <li>Profile fields you choose inside the app (display name, username, avatar icon, region).</li>
       <li>In-app wallet balances, optional rewarded ad counts, offerwall task status, and redemption history.</li>
       <li>When production ad SDKs are enabled, Google Play Advertising ID (<code>AD_ID</code>) for ad delivery, capping, and fraud prevention subject to user consent.</li>
     </ul>
     <h2>2. Data Deletion</h2>
     <p>You can permanently delete your account inside the app (<strong>Profile &rarr; Delete Account &amp; Data</strong>) or via our <a href="/delete-account">Account Deletion page</a>.</p>
-    <h2>3. Contact</h2>
-    <p>Questions? Contact <code>${SUPPORT_EMAIL}</code>.</p>
+    <h2>3. Developer &amp; Support Contact</h2>
+    <p>Questions or privacy requests? Contact <a href="mailto:${SUPPORT_EMAIL}"><code>${SUPPORT_EMAIL}</code></a>.</p>
   `));
 });
 
@@ -146,6 +149,8 @@ app.get("/terms", (_req, res) => {
     <p>Bots, emulators, multiple accounts, VPN region bypassing, or fraudulent ad clicks result in account suspension. Google Play recharge codes are locked to the issuing country.</p>
     <h2>3. Minimum Age</h2>
     <p>Users must be at least 13 years old (or the minimum age required by local law).</p>
+    <h2>4. Developer &amp; Support Contact</h2>
+    <p>For support, policy questions, or disputes, contact <a href="mailto:${SUPPORT_EMAIL}"><code>${SUPPORT_EMAIL}</code></a>.</p>
   `));
 });
 
@@ -155,7 +160,7 @@ app.get("/delete-account", (_req, res) => {
     <h1>Delete Your Rewardix Account &amp; Data</h1>
     <ol>
       <li><strong>In-App (Instant):</strong> Open Rewardix &rarr; <strong>Profile</strong> &rarr; <strong>Delete Account &amp; Data</strong> &rarr; confirm deletion.</li>
-      <li><strong>By Email Request:</strong> Email <code>${SUPPORT_EMAIL}</code> from your registered email with subject <code>Delete Rewardix Account</code>.</li>
+      <li><strong>By Email Request:</strong> Email <a href="mailto:${SUPPORT_EMAIL}?subject=Delete%20Rewardix%20Account"><code>${SUPPORT_EMAIL}</code></a> from your registered email with subject <code>Delete Rewardix Account</code>.</li>
     </ol>
     <h2>Data Deleted</h2>
     <ul>

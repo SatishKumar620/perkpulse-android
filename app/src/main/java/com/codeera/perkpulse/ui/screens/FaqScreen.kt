@@ -70,6 +70,10 @@ private val faqItems = listOf(
     FaqItem(
         "How do I delete my account and personal data?",
         "Open Profile and tap Delete Account & Data to permanently erase your profile, balances, and history. You can also submit a deletion request using the hosted Delete Account web link listed in Profile."
+    ),
+    FaqItem(
+        "How do I contact developer support?",
+        "Email our support team at ${com.codeera.perkpulse.BuildConfig.SUPPORT_EMAIL} with your registered account email and a short description of your issue."
     )
 )
 

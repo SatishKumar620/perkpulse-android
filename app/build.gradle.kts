@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -10,14 +12,35 @@ if (hasGoogleServicesJson) {
     apply(plugin = "com.google.gms.google-services")
 }
 
+// Optional release signing credentials loaded from gitignored keystore.properties or env vars.
+val keystoreProperties = Properties().apply {
+    val propsFile = rootProject.file("keystore.properties")
+    if (propsFile.exists()) {
+        propsFile.inputStream().use { load(it) }
+    }
+}
+val releaseStoreFilePath: String? =
+    System.getenv("RELEASE_KEYSTORE_PATH") ?: keystoreProperties.getProperty("storeFile")
+val releaseStorePassword: String? =
+    System.getenv("RELEASE_KEYSTORE_PASSWORD") ?: keystoreProperties.getProperty("storePassword")
+val releaseKeyAlias: String? =
+    System.getenv("RELEASE_KEY_ALIAS") ?: keystoreProperties.getProperty("keyAlias")
+val releaseKeyPassword: String? =
+    System.getenv("RELEASE_KEY_PASSWORD") ?: keystoreProperties.getProperty("keyPassword")
+val hasReleaseSigning = !releaseStoreFilePath.isNullOrBlank() &&
+    rootProject.file(releaseStoreFilePath).exists() &&
+    !releaseStorePassword.isNullOrBlank() &&
+    !releaseKeyAlias.isNullOrBlank() &&
+    !releaseKeyPassword.isNullOrBlank()
+
 android {
     namespace = "com.codeera.perkpulse"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.codeera.perkpulse"
         minSdk = 24
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0.0"
 
@@ -30,6 +53,7 @@ android {
         buildConfigField("boolean", "FIREBASE_ENABLED", hasGoogleServicesJson.toString())
 
         // Live HTTPS backend & policy pages hosted on Google Cloud Run (Starter Tier).
+        buildConfigField("String", "SUPPORT_EMAIL", "\"satishverma62044@gmail.com\"")
         buildConfigField("String", "BACKEND_API_URL", "\"https://perkpulse-backend-307234191558.asia-southeast1.run.app\"")
         buildConfigField("String", "PRIVACY_POLICY_URL", "\"https://perkpulse-backend-307234191558.asia-southeast1.run.app/privacy\"")
         buildConfigField("String", "DELETE_ACCOUNT_URL", "\"https://perkpulse-backend-307234191558.asia-southeast1.run.app/delete-account\"")
@@ -42,13 +66,21 @@ android {
 
     // Use a fixed debug keystore in CI (via env vars from GitHub Secrets) so SHA-1 stays constant.
     val debugKeystorePath = System.getenv("DEBUG_KEYSTORE_PATH")
-    if (!debugKeystorePath.isNullOrBlank() && file(debugKeystorePath).exists()) {
-        signingConfigs {
+    signingConfigs {
+        if (!debugKeystorePath.isNullOrBlank() && file(debugKeystorePath).exists()) {
             getByName("debug") {
                 storeFile = file(debugKeystorePath)
                 storePassword = System.getenv("DEBUG_KEYSTORE_PASSWORD")
                 keyAlias = System.getenv("DEBUG_KEY_ALIAS")
                 keyPassword = System.getenv("DEBUG_KEY_PASSWORD")
+            }
+        }
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = rootProject.file(releaseStoreFilePath!!)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
             }
         }
     }
@@ -58,6 +90,9 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             buildConfigField("boolean", "ALLOW_LOCAL_AD_CONFIG_UI", "false")
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

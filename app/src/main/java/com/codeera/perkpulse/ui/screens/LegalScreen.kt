@@ -49,6 +49,9 @@ fun LegalScreen(
 
             4. Minimum Age
             - Rewardix is intended for users aged 13+ (or the applicable minimum age in your country).
+
+            5. Developer & Support Contact
+            - Questions or privacy requests: ${BuildConfig.SUPPORT_EMAIL}
         """.trimIndent()
 
         LegalDocType.TERMS -> """
@@ -67,6 +70,9 @@ fun LegalScreen(
 
             4. Region Lock
             - Google Play recharge codes are locked to the issuing country (e.g., INR codes only work on Indian Google Play accounts).
+
+            5. Developer & Support Contact
+            - Support or policy inquiries: ${BuildConfig.SUPPORT_EMAIL}
         """.trimIndent()
 
         LegalDocType.DISCLAIMER -> """
@@ -77,6 +83,7 @@ fun LegalScreen(
             - All trademarks, logos, and brand names belong to their respective owners and are referenced solely for descriptive clarity.
             - Google AdMob rewarded ads and Unity Ads rewarded video inventory strictly prohibit awarding cash or gift cards; Rewardix enforces dual-wallet separation in code via PolicyEnforcer.
             - Users are responsible for complying with their local laws, minimum age rules, and third-party store/game terms when using digital recharge codes.
+            - Developer & Support: ${BuildConfig.SUPPORT_EMAIL}
         """.trimIndent()
     }
 

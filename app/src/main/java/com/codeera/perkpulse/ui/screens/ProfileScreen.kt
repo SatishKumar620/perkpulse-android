@@ -277,7 +277,7 @@ fun ProfileScreen(
             Text("Delete Account & Data", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
         }
         Text(
-            text = "Web deletion URL: ${BuildConfig.DELETE_ACCOUNT_URL}",
+            text = "Web deletion URL: ${BuildConfig.DELETE_ACCOUNT_URL}\nRewardix v${BuildConfig.VERSION_NAME} • Support: ${BuildConfig.SUPPORT_EMAIL}",
             style = MaterialTheme.typography.labelSmall,
             color = c.textSecondary
         )
