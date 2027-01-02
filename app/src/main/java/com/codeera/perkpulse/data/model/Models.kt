@@ -169,11 +169,20 @@ data class AdConfig(
 )
 
 @Serializable
+enum class ThemeMode(val label: String) {
+    LIGHT("Light"),
+    DARK("Dark"),
+    SYSTEM("Auto")
+}
+
+@Serializable
 data class PersistedAppData(
     val userProfile: UserProfile? = null,
     val wallet: WalletState = WalletState(),
     val ledger: List<LedgerEntry> = emptyList(),
     val redemptions: List<RedemptionRecord> = emptyList(),
     val customAdConfig: AdConfig? = null,
-    val remoteConfigUrl: String = ""
+    val remoteConfigUrl: String = "",
+    val themeMode: ThemeMode = ThemeMode.LIGHT,
+    val tourCompleted: Boolean = false
 )

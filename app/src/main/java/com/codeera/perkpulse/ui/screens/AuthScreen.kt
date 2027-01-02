@@ -12,18 +12,23 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.AccountBalanceWallet
+import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Email
+import androidx.compose.material.icons.automirrored.rounded.HelpOutline
+import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -44,24 +49,22 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.codeera.perkpulse.data.model.AuthProviderType
 import com.codeera.perkpulse.ui.state.LegalDocType
-import com.codeera.perkpulse.ui.theme.PpBackground
-import com.codeera.perkpulse.ui.theme.PpOutline
-import com.codeera.perkpulse.ui.theme.PpPrimary
-import com.codeera.perkpulse.ui.theme.PpSecondary
-import com.codeera.perkpulse.ui.theme.PpSurface
-import com.codeera.perkpulse.ui.theme.PpSurfaceVariant
-import com.codeera.perkpulse.ui.theme.PpTextSecondary
+import com.codeera.perkpulse.ui.theme.PerkTheme
 
 @Composable
 fun AuthScreen(
     isBusy: Boolean,
     authError: String?,
+    isDarkMode: Boolean,
+    onToggleDarkMode: () -> Unit,
+    onOpenFaq: () -> Unit,
+    onReplayTour: () -> Unit,
     onProviderClick: (AuthProviderType, String?, String?, Boolean) -> Unit,
     onOpenLegal: (LegalDocType) -> Unit
 ) {
+    val c = PerkTheme.colors
     var showEmailForm by remember { mutableStateOf(false) }
     var isSignUpMode by remember { mutableStateOf(true) }
     var email by remember { mutableStateOf("") }
@@ -70,66 +73,86 @@ fun AuthScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(PpBackground)
+            .background(c.background)
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 28.dp),
+            .padding(horizontal = 22.dp, vertical = 18.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Spacer(Modifier.height(18.dp))
+        // Top utility bar (Tour, FAQ, Light/Dark mode)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            TextButton(onClick = onReplayTour) {
+                Text("View Tour", style = MaterialTheme.typography.labelLarge)
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onOpenFaq) {
+                    Icon(Icons.AutoMirrored.Rounded.HelpOutline, contentDescription = "FAQ", tint = c.textPrimary)
+                }
+                IconButton(onClick = onToggleDarkMode) {
+                    Icon(
+                        imageVector = if (isDarkMode) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
+                        contentDescription = "Switch Theme",
+                        tint = c.textPrimary
+                    )
+                }
+            }
+        }
+
+        Spacer(Modifier.height(10.dp))
         Box(
             modifier = Modifier
-                .size(72.dp)
-                .clip(CircleShape)
-                .background(
-                    Brush.linearGradient(listOf(PpPrimary, PpSecondary))
-                ),
+                .size(76.dp)
+                .clip(RoundedCornerShape(22.dp))
+                .background(Brush.linearGradient(listOf(c.primary, c.secondary))),
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                imageVector = Icons.Rounded.AutoAwesome,
-                contentDescription = "PerkPulse Logo",
+                imageVector = Icons.Rounded.AccountBalanceWallet,
+                contentDescription = "PerkPulse",
                 tint = Color.White,
-                modifier = Modifier.size(36.dp)
+                modifier = Modifier.size(38.dp)
             )
         }
         Spacer(Modifier.height(16.dp))
         Text(
             text = "PerkPulse",
             style = MaterialTheme.typography.headlineLarge,
-            fontWeight = FontWeight.ExtraBold
+            color = c.textPrimary
         )
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(8.dp))
         Text(
-            text = "Earn in-app perks from optional ads and verified voucher points from compliant offerwalls — zero bank account needed.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = PpTextSecondary,
+            text = "Earn in-app perks from optional ads and verified voucher points from compliant offerwalls — no bank account required.",
+            style = MaterialTheme.typography.bodyLarge,
+            color = c.textSecondary,
             textAlign = TextAlign.Center
         )
-        Spacer(Modifier.height(22.dp))
+        Spacer(Modifier.height(20.dp))
 
-        // Compliance badge
         Surface(
-            color = PpSurface,
+            color = c.surface,
             shape = RoundedCornerShape(14.dp),
             modifier = Modifier
                 .fillMaxWidth()
-                .border(1.dp, PpOutline, RoundedCornerShape(14.dp))
+                .border(1.dp, c.outline, RoundedCornerShape(14.dp))
         ) {
             Row(
-                modifier = Modifier.padding(12.dp),
+                modifier = Modifier.padding(14.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Icon(
                     imageVector = Icons.Rounded.VerifiedUser,
                     contentDescription = null,
-                    tint = PpSecondary,
-                    modifier = Modifier.size(22.dp)
+                    tint = c.secondary,
+                    modifier = Modifier.size(24.dp)
                 )
                 Text(
-                    text = "Demo Auth Mode active. Wire Firebase Auth in docs/SETUP.md for live Google, Facebook & X sign-in.",
+                    text = "Demo Auth active while Firebase credentials are configured. All policy guardrails are enabled.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = PpTextSecondary
+                    color = c.textSecondary
                 )
             }
         }
@@ -139,11 +162,11 @@ fun AuthScreen(
         SocialAuthButton(
             label = "Continue with Google",
             badgeText = "G",
-            badgeColor = Color(0xFF4285F4),
+            badgeColor = Color(0xFF2563EB),
             enabled = !isBusy,
             onClick = { onProviderClick(AuthProviderType.GOOGLE, null, null, false) }
         )
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(12.dp))
         SocialAuthButton(
             label = "Continue with Facebook",
             badgeText = "f",
@@ -151,11 +174,11 @@ fun AuthScreen(
             enabled = !isBusy,
             onClick = { onProviderClick(AuthProviderType.FACEBOOK, null, null, false) }
         )
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(12.dp))
         SocialAuthButton(
             label = "Continue with X (Twitter)",
-            badgeText = "𝕏",
-            badgeColor = Color(0xFF1E293B),
+            badgeText = "X",
+            badgeColor = Color(0xFF0F172A),
             enabled = !isBusy,
             onClick = { onProviderClick(AuthProviderType.X_TWITTER, null, null, false) }
         )
@@ -165,39 +188,39 @@ fun AuthScreen(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            HorizontalDivider(modifier = Modifier.weight(1f), color = PpOutline)
+            HorizontalDivider(modifier = Modifier.weight(1f), color = c.outline)
             Text(
                 text = "  OR  ",
-                style = MaterialTheme.typography.labelSmall,
-                color = PpTextSecondary
+                style = MaterialTheme.typography.labelMedium,
+                color = c.textSecondary
             )
-            HorizontalDivider(modifier = Modifier.weight(1f), color = PpOutline)
+            HorizontalDivider(modifier = Modifier.weight(1f), color = c.outline)
         }
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(16.dp))
 
         if (!showEmailForm) {
             OutlinedButton(
                 onClick = { showEmailForm = true },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(52.dp),
+                    .height(56.dp),
                 shape = RoundedCornerShape(14.dp)
             ) {
-                Icon(Icons.Rounded.Email, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.size(8.dp))
-                Text("Sign up or Sign in with Email")
+                Icon(Icons.Rounded.Email, contentDescription = null, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(10.dp))
+                Text("Sign up or Sign in with Email", style = MaterialTheme.typography.labelLarge)
             }
         } else {
             Surface(
-                color = PpSurface,
+                color = c.surface,
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .border(1.dp, PpOutline, RoundedCornerShape(16.dp))
+                    .border(1.dp, c.outline, RoundedCornerShape(16.dp))
             ) {
                 Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    modifier = Modifier.padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -207,10 +230,13 @@ fun AuthScreen(
                         Text(
                             text = if (isSignUpMode) "Create Account" else "Sign In",
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
+                            color = c.textPrimary
                         )
                         TextButton(onClick = { isSignUpMode = !isSignUpMode }) {
-                            Text(if (isSignUpMode) "Have an account?" else "Need an account?")
+                            Text(
+                                text = if (isSignUpMode) "Have an account?" else "Need an account?",
+                                style = MaterialTheme.typography.labelMedium
+                            )
                         }
                     }
                     OutlinedTextField(
@@ -223,7 +249,7 @@ fun AuthScreen(
                     OutlinedTextField(
                         value = password,
                         onValueChange = { password = it },
-                        label = { Text("Password (min 6 chars)") },
+                        label = { Text("Password (min 6 characters)") },
                         singleLine = true,
                         visualTransformation = PasswordVisualTransformation(),
                         modifier = Modifier.fillMaxWidth()
@@ -235,10 +261,14 @@ fun AuthScreen(
                         enabled = !isBusy,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(50.dp),
-                        shape = RoundedCornerShape(12.dp)
+                            .height(56.dp),
+                        shape = RoundedCornerShape(14.dp)
                     ) {
-                        Text(if (isSignUpMode) "Sign Up with Email" else "Sign In with Email")
+                        Text(
+                            text = if (isSignUpMode) "Sign Up with Email" else "Sign In with Email",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold
+                        )
                     }
                 }
             }
@@ -248,32 +278,23 @@ fun AuthScreen(
             Spacer(Modifier.height(12.dp))
             Text(
                 text = authError,
-                color = MaterialTheme.colorScheme.error,
+                color = c.danger,
                 style = MaterialTheme.typography.bodySmall,
                 textAlign = TextAlign.Center
             )
         }
 
-        Spacer(Modifier.height(22.dp))
+        Spacer(Modifier.height(20.dp))
         Text(
-            text = "By continuing, you agree to our policies. PerkPulse is independent and not affiliated with Google Play or Garena / Free Fire.",
+            text = "Independent app — not affiliated with Google Play, Meta, X Corp., or Garena / Free Fire.",
             style = MaterialTheme.typography.bodySmall,
-            color = PpTextSecondary,
+            color = c.textSecondary,
             textAlign = TextAlign.Center
         )
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            TextButton(onClick = { onOpenLegal(LegalDocType.PRIVACY) }) {
-                Text("Privacy", fontSize = 12.sp)
-            }
-            TextButton(onClick = { onOpenLegal(LegalDocType.TERMS) }) {
-                Text("Terms", fontSize = 12.sp)
-            }
-            TextButton(onClick = { onOpenLegal(LegalDocType.DISCLAIMER) }) {
-                Text("Disclaimer", fontSize = 12.sp)
-            }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextButton(onClick = { onOpenLegal(LegalDocType.PRIVACY) }) { Text("Privacy") }
+            TextButton(onClick = { onOpenLegal(LegalDocType.TERMS) }) { Text("Terms") }
+            TextButton(onClick = { onOpenLegal(LegalDocType.DISCLAIMER) }) { Text("Disclaimer") }
         }
     }
 }
@@ -286,18 +307,20 @@ private fun SocialAuthButton(
     enabled: Boolean,
     onClick: () -> Unit
 ) {
+    val c = PerkTheme.colors
     Button(
         onClick = onClick,
         enabled = enabled,
         colors = ButtonDefaults.buttonColors(
-            containerColor = PpSurfaceVariant,
-            contentColor = Color.White
+            containerColor = c.surface,
+            contentColor = c.textPrimary
         ),
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = if (c.isDark) 0.dp else 1.dp),
         shape = RoundedCornerShape(14.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .height(54.dp)
-            .border(1.dp, PpOutline, RoundedCornerShape(14.dp))
+            .height(56.dp)
+            .border(1.dp, c.outline, RoundedCornerShape(14.dp))
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -306,7 +329,7 @@ private fun SocialAuthButton(
         ) {
             Box(
                 modifier = Modifier
-                    .size(30.dp)
+                    .size(32.dp)
                     .clip(CircleShape)
                     .background(badgeColor),
                 contentAlignment = Alignment.Center
@@ -314,15 +337,14 @@ private fun SocialAuthButton(
                 Text(
                     text = badgeText,
                     color = Color.White,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 15.sp
+                    fontWeight = FontWeight.ExtraBold
                 )
             }
-            Spacer(Modifier.size(14.dp))
+            Spacer(Modifier.width(14.dp))
             Text(
                 text = label,
                 style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold
+                color = c.textPrimary
             )
         }
     }

@@ -17,6 +17,7 @@ import com.codeera.perkpulse.data.model.RedemptionRecord
 import com.codeera.perkpulse.data.model.RedemptionStatus
 import com.codeera.perkpulse.data.model.RewardCategory
 import com.codeera.perkpulse.data.model.RewardItem
+import com.codeera.perkpulse.data.model.ThemeMode
 import com.codeera.perkpulse.data.model.UserProfile
 import com.codeera.perkpulse.data.model.WalletState
 import com.codeera.perkpulse.data.model.WalletType
@@ -49,6 +50,7 @@ data class MainUiState(
     val remoteConfigUrl: String = BuildConfig.REMOTE_AD_CONFIG_URL,
     val pendingDisclosureSession: AdPreviewSession? = null,
     val activeAdSession: AdPreviewSession? = null,
+    val liveAdPendingSession: AdPreviewSession? = null,
     val cooldownRemainingSec: Int = 0,
     val isBusy: Boolean = false,
     val snackbarMessage: String? = null,
@@ -57,6 +59,10 @@ data class MainUiState(
     val activeLegalDoc: LegalDocType? = null,
     val showAdConfigScreen: Boolean = false,
     val showEditProfileDialog: Boolean = false,
+    val showTour: Boolean = true,
+    val tourCompleted: Boolean = false,
+    val showFaq: Boolean = false,
+    val themeMode: ThemeMode = ThemeMode.LIGHT,
     val backendStatusLabel: String = "Checking backend...",
     val backendSsvActive: Boolean = false,
     val remoteConfigSyncLabel: String = "Bundled default"
@@ -70,6 +76,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val adConfigRepo = app.adConfigRepository
     private val adManager = app.adManager
     private val backendApi = app.backendApiClient
+    val liveAdBridge = app.liveAdSdkBridge
 
     private val _uiState = MutableStateFlow(MainUiState())
     val uiState: StateFlow<MainUiState> = _uiState.asStateFlow()
@@ -86,7 +93,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             redemptions = persisted.redemptions,
             adConfig = activeConfig,
             resolvedRewardedProvider = adManager.resolveRewardedProvider(activeConfig),
-            remoteConfigUrl = remoteUrl
+            remoteConfigUrl = remoteUrl,
+            themeMode = persisted.themeMode,
+            tourCompleted = persisted.tourCompleted,
+            showTour = !persisted.tourCompleted && persisted.userProfile == null
         )
         startCooldownTicker()
         syncBackendAndRemoteConfig(silent = true)
@@ -177,9 +187,38 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 ledger = s.ledger,
                 redemptions = s.redemptions,
                 customAdConfig = s.adConfig,
-                remoteConfigUrl = s.remoteConfigUrl
+                remoteConfigUrl = s.remoteConfigUrl,
+                themeMode = s.themeMode,
+                tourCompleted = s.tourCompleted
             )
         )
+    }
+
+    fun setThemeMode(mode: ThemeMode) {
+        _uiState.update { it.copy(themeMode = mode) }
+        persistCurrentState()
+    }
+
+    fun toggleQuickDarkMode() {
+        val next = if (_uiState.value.themeMode == ThemeMode.DARK) ThemeMode.LIGHT else ThemeMode.DARK
+        setThemeMode(next)
+    }
+
+    fun completeTour() {
+        _uiState.update { it.copy(showTour = false, tourCompleted = true) }
+        persistCurrentState()
+    }
+
+    fun replayTour() {
+        _uiState.update { it.copy(showTour = true, showFaq = false, activeLegalDoc = null) }
+    }
+
+    fun openFaq() {
+        _uiState.update { it.copy(showFaq = true, activeLegalDoc = null, showAdConfigScreen = false) }
+    }
+
+    fun closeFaq() {
+        _uiState.update { it.copy(showFaq = false) }
     }
 
     fun clearSnackbar() {
@@ -348,22 +387,54 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /**
-     * Step 2: User affirmatively opted in — launch ad or offerwall session.
+     * Step 2: User affirmatively opted in — launch live AdMob/Unity SDK if wired,
+     * otherwise launch safe simulation preview.
      */
     fun acceptDisclosureAndLaunchAd() {
         val session = _uiState.value.pendingDisclosureSession ?: return
+        if (session.isLiveSdkWired &&
+            (session.provider == AdProviderType.ADMOB || session.provider == AdProviderType.UNITY_ADS)
+        ) {
+            _uiState.update {
+                it.copy(
+                    pendingDisclosureSession = null,
+                    liveAdPendingSession = session
+                )
+            }
+        } else {
+            _uiState.update {
+                it.copy(
+                    pendingDisclosureSession = null,
+                    activeAdSession = session
+                )
+            }
+        }
+    }
+
+    fun consumeLiveAdPendingSession() {
+        _uiState.update { it.copy(liveAdPendingSession = null) }
+    }
+
+    fun fallbackLiveAdToSimulation(session: AdPreviewSession, note: String) {
         _uiState.update {
             it.copy(
-                pendingDisclosureSession = null,
-                activeAdSession = session
+                liveAdPendingSession = null,
+                activeAdSession = session,
+                snackbarMessage = note
             )
         }
+    }
+
+    fun completeExternalAdSession(session: AdPreviewSession) {
+        _uiState.update { it.copy(activeAdSession = session, liveAdPendingSession = null) }
+        completeActiveAdSession()
     }
 
     fun cancelActiveAdSession() {
         _uiState.update {
             it.copy(
                 activeAdSession = null,
+                liveAdPendingSession = null,
                 snackbarMessage = "Ad skipped — no reward credited."
             )
         }

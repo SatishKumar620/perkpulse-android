@@ -3,6 +3,7 @@ package com.codeera.perkpulse
 import android.app.Application
 import com.codeera.perkpulse.data.ads.AdConfigRepository
 import com.codeera.perkpulse.data.ads.AdManager
+import com.codeera.perkpulse.data.ads.LiveAdSdkBridge
 import com.codeera.perkpulse.data.auth.AuthRepository
 import com.codeera.perkpulse.data.auth.DemoAuthRepository
 import com.codeera.perkpulse.data.network.BackendApiClient
@@ -19,6 +20,8 @@ class PerkPulseApp : Application() {
         private set
     lateinit var backendApiClient: BackendApiClient
         private set
+    lateinit var liveAdSdkBridge: LiveAdSdkBridge
+        private set
 
     override fun onCreate() {
         super.onCreate()
@@ -27,5 +30,6 @@ class PerkPulseApp : Application() {
         adConfigRepository = AdConfigRepository(this)
         adManager = AdManager()
         backendApiClient = BackendApiClient()
+        liveAdSdkBridge = LiveAdSdkBridge(this)
     }
 }

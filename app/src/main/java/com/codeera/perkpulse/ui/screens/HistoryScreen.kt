@@ -32,14 +32,7 @@ import com.codeera.perkpulse.data.model.LedgerDirection
 import com.codeera.perkpulse.data.model.LedgerEntry
 import com.codeera.perkpulse.data.model.RedemptionRecord
 import com.codeera.perkpulse.data.model.WalletType
-import com.codeera.perkpulse.ui.theme.PpAccentAmber
-import com.codeera.perkpulse.ui.theme.PpBackground
-import com.codeera.perkpulse.ui.theme.PpDanger
-import com.codeera.perkpulse.ui.theme.PpOutline
-import com.codeera.perkpulse.ui.theme.PpSecondary
-import com.codeera.perkpulse.ui.theme.PpSurface
-import com.codeera.perkpulse.ui.theme.PpSurfaceVariant
-import com.codeera.perkpulse.ui.theme.PpTextSecondary
+import com.codeera.perkpulse.ui.theme.PerkTheme
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -49,32 +42,29 @@ fun HistoryScreen(
     ledger: List<LedgerEntry>,
     redemptions: List<RedemptionRecord>
 ) {
+    val c = PerkTheme.colors
     var showRedemptionsOnly by remember { mutableStateOf(false) }
     val fmt = remember { SimpleDateFormat("dd MMM, hh:mm a", Locale.US) }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(PpBackground)
+            .background(c.background)
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+            .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Text(
-            text = "Activity & Status",
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.ExtraBold
-        )
+        Text("Activity & Status", style = MaterialTheme.typography.headlineMedium, color = c.textPrimary)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             FilterChip(
                 selected = !showRedemptionsOnly,
                 onClick = { showRedemptionsOnly = false },
-                label = { Text("All Activity (${ledger.size})") }
+                label = { Text("All Activity (${ledger.size})", style = MaterialTheme.typography.labelLarge) }
             )
             FilterChip(
                 selected = showRedemptionsOnly,
                 onClick = { showRedemptionsOnly = true },
-                label = { Text("Redemptions (${redemptions.size})") }
+                label = { Text("Redemptions (${redemptions.size})", style = MaterialTheme.typography.labelLarge) }
             )
         }
 
@@ -84,37 +74,37 @@ fun HistoryScreen(
             } else {
                 ledger.forEach { entry ->
                     Surface(
-                        color = PpSurface,
-                        shape = RoundedCornerShape(14.dp),
+                        color = c.surface,
+                        shape = RoundedCornerShape(16.dp),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .border(1.dp, PpOutline, RoundedCornerShape(14.dp))
+                            .border(1.dp, c.outline, RoundedCornerShape(16.dp))
                     ) {
                         Row(
-                            modifier = Modifier.padding(14.dp),
+                            modifier = Modifier.padding(16.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(entry.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                                Text(entry.detail, style = MaterialTheme.typography.bodySmall, color = PpTextSecondary)
+                                Text(entry.title, style = MaterialTheme.typography.titleSmall, color = c.textPrimary)
+                                Text(entry.detail, style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
                                 Text(
                                     text = "${fmt.format(Date(entry.timestampMs))} • ${entry.status}",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = PpTextSecondary
+                                    color = c.textSecondary
                                 )
                             }
                             Spacer(Modifier.height(4.dp))
                             val prefix = if (entry.direction == LedgerDirection.EARN) "+" else "-"
                             val color = when {
-                                entry.direction == LedgerDirection.SPEND -> PpDanger
-                                entry.walletType == WalletType.VOUCHER_POINTS -> PpSecondary
-                                else -> PpAccentAmber
+                                entry.direction == LedgerDirection.SPEND -> c.danger
+                                entry.walletType == WalletType.VOUCHER_POINTS -> c.secondary
+                                else -> c.amber
                             }
                             val unit = if (entry.walletType == WalletType.APP_COINS) "Coins" else "VP"
                             Text(
                                 text = "$prefix${entry.amount} $unit",
-                                style = MaterialTheme.typography.labelLarge,
+                                style = MaterialTheme.typography.titleSmall,
                                 color = color,
                                 fontWeight = FontWeight.Bold
                             )
@@ -128,14 +118,14 @@ fun HistoryScreen(
             } else {
                 redemptions.forEach { r ->
                     Surface(
-                        color = PpSurface,
-                        shape = RoundedCornerShape(14.dp),
+                        color = c.surface,
+                        shape = RoundedCornerShape(16.dp),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .border(1.dp, PpOutline, RoundedCornerShape(14.dp))
+                            .border(1.dp, c.outline, RoundedCornerShape(16.dp))
                     ) {
                         Column(
-                            modifier = Modifier.padding(14.dp),
+                            modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             Row(
@@ -143,23 +133,23 @@ fun HistoryScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(r.rewardTitle, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                Text(r.rewardTitle, style = MaterialTheme.typography.titleSmall, color = c.textPrimary)
                                 Box(
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(999.dp))
-                                        .background(PpSurfaceVariant)
-                                        .padding(horizontal = 8.dp, vertical = 3.dp)
+                                        .background(c.surfaceVariant)
+                                        .padding(horizontal = 10.dp, vertical = 4.dp)
                                 ) {
                                     Text(
                                         text = r.status.label,
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = PpSecondary
+                                        color = c.secondary
                                     )
                                 }
                             }
-                            Text("Ref: ${r.id} • Region: ${r.regionCode} • Delivery: ${r.deliveryEmail}", style = MaterialTheme.typography.bodySmall, color = PpTextSecondary)
-                            Text(r.maskedCodeNote, style = MaterialTheme.typography.bodySmall, color = PpAccentAmber)
-                            Text(fmt.format(Date(r.createdAtMs)), style = MaterialTheme.typography.labelSmall, color = PpTextSecondary)
+                            Text("Ref: ${r.id} • Region: ${r.regionCode} • Delivery: ${r.deliveryEmail}", style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
+                            Text(r.maskedCodeNote, style = MaterialTheme.typography.bodySmall, color = c.amber)
+                            Text(fmt.format(Date(r.createdAtMs)), style = MaterialTheme.typography.labelSmall, color = c.textSecondary)
                         }
                     }
                 }
@@ -170,18 +160,19 @@ fun HistoryScreen(
 
 @Composable
 private fun EmptyHistoryCard(message: String) {
+    val c = PerkTheme.colors
     Surface(
-        color = PpSurface,
-        shape = RoundedCornerShape(14.dp),
+        color = c.surface,
+        shape = RoundedCornerShape(16.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .border(1.dp, PpOutline, RoundedCornerShape(14.dp))
+            .border(1.dp, c.outline, RoundedCornerShape(16.dp))
     ) {
         Text(
             text = message,
             style = MaterialTheme.typography.bodyMedium,
-            color = PpTextSecondary,
-            modifier = Modifier.padding(18.dp)
+            color = c.textSecondary,
+            modifier = Modifier.padding(20.dp)
         )
     }
 }

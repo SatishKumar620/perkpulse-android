@@ -222,8 +222,8 @@ app.post("/api/v1/profile", requireFirebaseUser, async (req, res) => {
   const {
     displayName = "",
     username = "",
-    avatarEmoji = "🎮",
-    avatarColorHex = 0xFF6C63FF,
+    avatarEmoji = "gamepad",
+    avatarColorHex = 0xFF4F46E5,
     regionCode = "IN",
     acceptedTerms = false,
     confirmedMinAge = false

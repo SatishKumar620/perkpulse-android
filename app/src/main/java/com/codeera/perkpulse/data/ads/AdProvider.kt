@@ -44,13 +44,13 @@ class AdMobRewardedAdapter : AdProviderAdapter {
         return AdPreviewSession(
             provider = providerType,
             placementId = placement,
-            title = "Google AdMob (Adapter Ready)",
-            subtitle = "Simulated rewarded slot using placement $placement",
+            title = "Google AdMob Rewarded Ad",
+            subtitle = "Live AdMob SDK (UMP consent enabled) using unit $placement",
             rewardWallet = WalletType.APP_COINS,
             rewardAmount = config.coinsPerRewardedAd,
             durationSeconds = 5,
-            isLiveSdkWired = false,
-            disclaimer = "AdMob SDK dependency is optional in build.gradle.kts. Reward strictly goes to non-monetary App Coins."
+            isLiveSdkWired = true,
+            disclaimer = "Live AdMob SDK uses official test IDs until you replace them in ad_config.json and AndroidManifest.xml. Credits non-monetary App Coins only."
         )
     }
 }
@@ -68,13 +68,13 @@ class UnityAdsRewardedAdapter : AdProviderAdapter {
         return AdPreviewSession(
             provider = providerType,
             placementId = placement,
-            title = "Unity Ads (Adapter Ready)",
-            subtitle = "Simulated rewarded slot using placement $placement",
+            title = "Unity Ads Rewarded Video",
+            subtitle = "Live Unity Ads SDK using placement $placement",
             rewardWallet = WalletType.APP_COINS,
             rewardAmount = config.coinsPerRewardedAd,
             durationSeconds = 5,
-            isLiveSdkWired = false,
-            disclaimer = "Unity Ads SDK is optional in build.gradle.kts. Real-world gift card rewards require written approval from Unity."
+            isLiveSdkWired = true,
+            disclaimer = "Live Unity Ads SDK runs with testMode while developing. Real-world gift card rewards require written approval from Unity."
         )
     }
 }

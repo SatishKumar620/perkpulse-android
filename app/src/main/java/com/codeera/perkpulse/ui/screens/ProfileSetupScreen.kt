@@ -22,6 +22,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -38,12 +39,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.codeera.perkpulse.data.catalog.RewardCatalog
 import com.codeera.perkpulse.data.model.UserProfile
+import com.codeera.perkpulse.ui.components.AvatarIcons
 import com.codeera.perkpulse.ui.state.LegalDocType
-import com.codeera.perkpulse.ui.theme.PpBackground
-import com.codeera.perkpulse.ui.theme.PpTextSecondary
+import com.codeera.perkpulse.ui.theme.PerkTheme
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -62,9 +62,10 @@ fun ProfileSetupScreen(
     ) -> Unit,
     onOpenLegal: (LegalDocType) -> Unit
 ) {
+    val c = PerkTheme.colors
     var displayName by remember(existingProfile) { mutableStateOf(existingProfile.displayName) }
     var username by remember(existingProfile) { mutableStateOf(existingProfile.username) }
-    var avatarEmoji by remember(existingProfile) { mutableStateOf(existingProfile.avatarEmoji) }
+    var avatarKey by remember(existingProfile) { mutableStateOf(existingProfile.avatarEmoji) }
     var avatarColorHex by remember(existingProfile) { mutableLongStateOf(existingProfile.avatarColorHex) }
     var regionCode by remember(existingProfile) { mutableStateOf(existingProfile.regionCode) }
     var acceptedTerms by remember(existingProfile) { mutableStateOf(existingProfile.acceptedTerms) }
@@ -73,24 +74,23 @@ fun ProfileSetupScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(PpBackground)
+            .background(c.background)
             .verticalScroll(rememberScrollState())
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+            .padding(22.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(6.dp))
         Text(
-            text = "Create Your Profile",
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.ExtraBold
+            text = if (existingProfile.profileCompleted) "Edit Profile" else "Create Your Profile",
+            style = MaterialTheme.typography.headlineLarge,
+            color = c.textPrimary
         )
         Text(
             text = "Signed in via ${existingProfile.provider.displayName} (${existingProfile.email})",
-            style = MaterialTheme.typography.bodySmall,
-            color = PpTextSecondary
+            style = MaterialTheme.typography.bodyMedium,
+            color = c.textSecondary
         )
 
-        // Avatar Preview
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -98,16 +98,21 @@ fun ProfileSetupScreen(
         ) {
             Box(
                 modifier = Modifier
-                    .size(72.dp)
+                    .size(76.dp)
                     .clip(CircleShape)
                     .background(Color(avatarColorHex)),
                 contentAlignment = Alignment.Center
             ) {
-                Text(text = avatarEmoji, fontSize = 34.sp)
+                Icon(
+                    imageVector = AvatarIcons.resolve(avatarKey),
+                    contentDescription = "Selected avatar",
+                    tint = Color.White,
+                    modifier = Modifier.size(38.dp)
+                )
             }
             Column {
-                Text("Choose Avatar & Color", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                Text("No photo/storage permission required.", style = MaterialTheme.typography.bodySmall, color = PpTextSecondary)
+                Text("Choose Avatar Icon & Color", style = MaterialTheme.typography.titleMedium, color = c.textPrimary)
+                Text("No storage or photo permission required.", style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
             }
         }
 
@@ -115,37 +120,42 @@ fun ProfileSetupScreen(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            RewardCatalog.avatarEmojis.forEach { emoji ->
-                val selected = emoji == avatarEmoji
+            AvatarIcons.options.forEach { option ->
+                val selected = option.key == avatarKey
                 Box(
                     modifier = Modifier
-                        .size(44.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(if (selected) Color(avatarColorHex).copy(alpha = 0.35f) else Color(0xFF1E2846))
+                        .size(50.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(if (selected) Color(avatarColorHex) else c.surface)
                         .border(
                             width = if (selected) 2.dp else 1.dp,
-                            color = if (selected) Color(avatarColorHex) else Color(0xFF2A3556),
-                            shape = RoundedCornerShape(12.dp)
+                            color = if (selected) Color(avatarColorHex) else c.outline,
+                            shape = RoundedCornerShape(14.dp)
                         )
-                        .clickable { avatarEmoji = emoji },
+                        .clickable { avatarKey = option.key },
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(emoji, fontSize = 22.sp)
+                    Icon(
+                        imageVector = option.icon,
+                        contentDescription = option.label,
+                        tint = if (selected) Color.White else c.textPrimary,
+                        modifier = Modifier.size(24.dp)
+                    )
                 }
             }
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             RewardCatalog.avatarColors.forEach { colorHex ->
                 val selected = colorHex == avatarColorHex
                 Box(
                     modifier = Modifier
-                        .size(32.dp)
+                        .size(36.dp)
                         .clip(CircleShape)
                         .background(Color(colorHex))
                         .border(
-                            width = if (selected) 3.dp else 0.dp,
-                            color = if (selected) Color.White else Color.Transparent,
+                            width = if (selected) 3.dp else 1.dp,
+                            color = if (selected) c.textPrimary else Color.Transparent,
                             shape = CircleShape
                         )
                         .clickable { avatarColorHex = colorHex }
@@ -171,15 +181,15 @@ fun ProfileSetupScreen(
 
         Text(
             text = "Country / Store Region (Google Play codes are region-locked)",
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold
+            style = MaterialTheme.typography.titleSmall,
+            color = c.textPrimary
         )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             RewardCatalog.supportedRegions.forEach { (code, label) ->
                 FilterChip(
                     selected = regionCode == code,
-                    onClick = { regionCode = code },
-                    label = { Text(label) }
+                    onClick = { if (!existingProfile.profileCompleted) regionCode = code },
+                    label = { Text(label, style = MaterialTheme.typography.labelLarge) }
                 )
             }
         }
@@ -188,7 +198,8 @@ fun ProfileSetupScreen(
             Checkbox(checked = confirmedAge, onCheckedChange = { confirmedAge = it })
             Text(
                 text = "I confirm I am at least 13 years old (or local minimum age).",
-                style = MaterialTheme.typography.bodySmall
+                style = MaterialTheme.typography.bodyMedium,
+                color = c.textPrimary
             )
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -196,39 +207,36 @@ fun ProfileSetupScreen(
             Column {
                 Text(
                     text = "I accept the Terms of Service & Privacy Policy.",
-                    style = MaterialTheme.typography.bodySmall
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = c.textPrimary
                 )
                 Row {
-                    TextButton(onClick = { onOpenLegal(LegalDocType.TERMS) }) {
-                        Text("Terms", fontSize = 11.sp)
-                    }
-                    TextButton(onClick = { onOpenLegal(LegalDocType.PRIVACY) }) {
-                        Text("Privacy Policy", fontSize = 11.sp)
-                    }
+                    TextButton(onClick = { onOpenLegal(LegalDocType.TERMS) }) { Text("Terms") }
+                    TextButton(onClick = { onOpenLegal(LegalDocType.PRIVACY) }) { Text("Privacy Policy") }
                 }
             }
         }
 
         if (!errorText.isNullOrBlank()) {
-            Text(
-                text = errorText,
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodySmall
-            )
+            Text(text = errorText, color = c.danger, style = MaterialTheme.typography.bodyMedium)
         }
 
         Button(
             onClick = {
-                onSave(displayName, username, avatarEmoji, avatarColorHex, regionCode, acceptedTerms, confirmedAge)
+                onSave(displayName, username, avatarKey, avatarColorHex, regionCode, acceptedTerms, confirmedAge)
             },
             enabled = !isBusy,
             shape = RoundedCornerShape(14.dp),
             modifier = Modifier
                 .fillMaxWidth()
-                .height(54.dp)
+                .height(56.dp)
         ) {
-            Text("Save Profile & Start", fontWeight = FontWeight.Bold)
+            Text(
+                text = if (existingProfile.profileCompleted) "Save Changes" else "Save Profile & Start",
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold
+            )
         }
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(14.dp))
     }
 }

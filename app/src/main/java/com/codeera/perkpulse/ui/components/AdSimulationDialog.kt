@@ -31,22 +31,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.codeera.perkpulse.data.ads.AdPreviewSession
 import com.codeera.perkpulse.data.model.WalletType
-import com.codeera.perkpulse.ui.theme.PpAccentAmber
-import com.codeera.perkpulse.ui.theme.PpSecondary
-import com.codeera.perkpulse.ui.theme.PpSurfaceVariant
-import com.codeera.perkpulse.ui.theme.PpTextSecondary
+import com.codeera.perkpulse.ui.theme.PerkTheme
 import kotlinx.coroutines.delay
 
-/**
- * Mandatory affirmative opt-in disclosure BEFORE showing any rewarded ad or offerwall task.
- * Required by Google AdMob Rewarded Ads policy and Unity Ads Rewarded Inventory policy.
- */
 @Composable
 fun PreAdDisclosureDialog(
     session: AdPreviewSession,
     onConfirmOptIn: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val c = PerkTheme.colors
     val walletLabel = if (session.rewardWallet == WalletType.APP_COINS) {
         "App Coins (In-App Perks Only)"
     } else {
@@ -55,28 +49,27 @@ fun PreAdDisclosureDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = c.surface,
         title = {
             Text(
-                text = if (session.rewardWallet == WalletType.APP_COINS) {
-                    "Optional Rewarded Ad"
-                } else {
-                    "Optional Offerwall Task"
-                },
-                fontWeight = FontWeight.Bold
+                text = if (session.rewardWallet == WalletType.APP_COINS) "Optional Rewarded Ad" else "Optional Offerwall Task",
+                style = MaterialTheme.typography.titleLarge,
+                color = c.textPrimary
             )
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
                     text = if (session.rewardWallet == WalletType.APP_COINS) {
                         "Watch 1 optional ad from ${session.provider.displayName} to earn +${session.rewardAmount} $walletLabel."
                     } else {
                         "Complete 1 optional demo task via ${session.provider.displayName} to preview earning +${session.rewardAmount} $walletLabel."
                     },
-                    style = MaterialTheme.typography.bodyMedium
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = c.textPrimary
                 )
                 Surface(
-                    color = PpSurfaceVariant,
+                    color = c.surfaceVariant,
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -84,51 +77,51 @@ fun PreAdDisclosureDialog(
                         Text(
                             text = "Policy Disclosure",
                             style = MaterialTheme.typography.labelLarge,
-                            color = if (session.rewardWallet == WalletType.APP_COINS) PpAccentAmber else PpSecondary,
-                            fontWeight = FontWeight.SemiBold
+                            color = if (session.rewardWallet == WalletType.APP_COINS) c.amber else c.secondary
                         )
                         Spacer(Modifier.height(4.dp))
                         Text(
                             text = if (session.rewardWallet == WalletType.APP_COINS) {
-                                "App Coins are non-monetary and can ONLY be used for themes, frames, and badges inside PerkPulse. They cannot be exchanged for cash or gift cards."
+                                "App Coins are non-monetary and can only be used for themes, frames, and badges inside PerkPulse. They cannot be exchanged for cash or gift cards."
                             } else {
                                 "In production, Voucher Points are credited strictly via Server-Side Verification (SSV) from an authorized Offerwall partner."
                             },
                             style = MaterialTheme.typography.bodySmall,
-                            color = PpTextSecondary
+                            color = c.textSecondary
                         )
                     }
                 }
                 Text(
                     text = "You can skip or dismiss at any time. Rewards are not sponsored or endorsed by Google.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = PpTextSecondary
+                    color = c.textSecondary
                 )
             }
         },
         confirmButton = {
-            Button(onClick = onConfirmOptIn) {
-                Text("Yes, Continue")
+            Button(
+                onClick = onConfirmOptIn,
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.height(48.dp)
+            ) {
+                Text("Yes, Continue", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("No Thanks")
+                Text("No Thanks", style = MaterialTheme.typography.labelLarge)
             }
         }
     )
 }
 
-/**
- * Interactive simulated ad / offerwall preview with countdown timer and dismiss control.
- * Allows testing full earning UX without generating invalid clicks or traffic.
- */
 @Composable
 fun AdSimulationDialog(
     session: AdPreviewSession,
     onCompleted: () -> Unit,
     onSkip: () -> Unit
 ) {
+    val c = PerkTheme.colors
     var secondsLeft by remember(session) { mutableIntStateOf(session.durationSeconds) }
     val progress = ((session.durationSeconds - secondsLeft).toFloat() / session.durationSeconds.coerceAtLeast(1)).coerceIn(0f, 1f)
 
@@ -141,43 +134,32 @@ fun AdSimulationDialog(
 
     AlertDialog(
         onDismissRequest = onSkip,
+        containerColor = c.surface,
         title = {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = session.provider.displayName,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
+                Text(session.provider.displayName, style = MaterialTheme.typography.titleMedium, color = c.textPrimary)
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(999.dp))
-                        .background(PpSurfaceVariant)
+                        .background(c.surfaceVariant)
                         .padding(horizontal = 10.dp, vertical = 4.dp)
                 ) {
                     Text(
                         text = if (secondsLeft > 0) "${secondsLeft}s" else "Done",
                         style = MaterialTheme.typography.labelMedium,
-                        color = if (secondsLeft > 0) PpAccentAmber else PpSecondary
+                        color = if (secondsLeft > 0) c.amber else c.secondary
                     )
                 }
             }
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(
-                    text = session.title,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold
-                )
-                Text(
-                    text = session.subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = PpTextSecondary
-                )
+                Text(session.title, style = MaterialTheme.typography.titleSmall, color = c.textPrimary)
+                Text(session.subtitle, style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
                 LinearProgressIndicator(
                     progress = { progress },
                     modifier = Modifier
@@ -186,14 +168,14 @@ fun AdSimulationDialog(
                         .clip(RoundedCornerShape(999.dp))
                 )
                 Surface(
-                    color = PpSurfaceVariant,
+                    color = c.surfaceVariant,
                     shape = RoundedCornerShape(10.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
                         text = session.disclaimer,
                         style = MaterialTheme.typography.bodySmall,
-                        color = PpTextSecondary,
+                        color = c.textSecondary,
                         modifier = Modifier.padding(10.dp)
                     )
                 }
@@ -202,20 +184,24 @@ fun AdSimulationDialog(
         confirmButton = {
             Button(
                 onClick = onCompleted,
-                enabled = secondsLeft == 0
+                enabled = secondsLeft == 0,
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.height(48.dp)
             ) {
                 Text(
-                    if (secondsLeft == 0) {
-                        "Claim +${session.rewardAmount}"
-                    } else {
-                        "Please wait (${secondsLeft}s)"
-                    }
+                    text = if (secondsLeft == 0) "Claim +${session.rewardAmount}" else "Please wait (${secondsLeft}s)",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold
                 )
             }
         },
         dismissButton = {
-            OutlinedButton(onClick = onSkip) {
-                Text("Skip")
+            OutlinedButton(
+                onClick = onSkip,
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.height(48.dp)
+            ) {
+                Text("Skip", style = MaterialTheme.typography.labelLarge)
             }
         }
     )

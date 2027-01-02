@@ -102,14 +102,14 @@ object RewardCatalog {
         )
     )
 
-    val avatarEmojis = listOf("🎮", "🚀", "⚡", "🔥", "🎯", "💎", "🛡️", "🌟")
+    val avatarEmojis = listOf("gamepad", "shield", "bolt", "rocket", "star", "diamond", "trophy", "target")
     val avatarColors = listOf(
-        0xFF6C63FF,
-        0xFF22C55E,
-        0xFF0EA5E9,
-        0xFFF59E0B,
-        0xFFEC4899,
-        0xFFA855F7
+        0xFF4F46E5,
+        0xFF059669,
+        0xFF0284C7,
+        0xFFD97706,
+        0xFFDB2777,
+        0xFF7C3AED
     )
     val supportedRegions = listOf(
         "IN" to "India (₹ INR)",

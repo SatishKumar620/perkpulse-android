@@ -85,10 +85,13 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
 
+    // Live Ad SDKs wired with official test IDs by default (App Coins ONLY — never gift cards!)
+    implementation(libs.google.play.services.ads)
+    implementation(libs.google.ump)
+    implementation(libs.unity.ads)
+
     // -------------------------------------------------------------------------
-    // OPTIONAL REAL SDK DEPENDENCIES (See docs/SETUP.md for full instructions)
-    // Uncomment once you register your app IDs & add google-services.json:
-    //
+    // EXTERNAL-ACCOUNT SDKs (Require your own app IDs / google-services.json):
     //   Firebase Auth (Google, Facebook, X/Twitter, Email):
     //   implementation(platform("com.google.firebase:firebase-bom:33.5.1"))
     //   implementation("com.google.firebase:firebase-auth")
@@ -97,15 +100,7 @@ dependencies {
     //   implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
     //   implementation("com.facebook.android:facebook-login:17.0.2")
     //
-    //   Google AdMob (In-App Coins ONLY — never gift cards!):
-    //   implementation("com.google.android.gms:play-services-ads:23.5.0")
-    //   implementation("com.google.android.ump:user-messaging-platform:3.1.0")
-    //
-    //   Unity Ads (In-App Coins ONLY — unless written approval for real-world rewards):
-    //   implementation("com.unity3d.ads:unity-ads:4.12.5")
-    //
-    //   AppLovin MAX / Offerwall SDKs:
-    //   Add per partner docs in docs/AD_NETWORKS_NEW_APPS.md
+    //   See docs/FIREBASE_AUTH_REPOSITORY_EXAMPLE.kt and docs/SETUP.md.
     // -------------------------------------------------------------------------
 
     testImplementation(libs.junit)
