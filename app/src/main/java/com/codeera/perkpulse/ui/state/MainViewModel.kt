@@ -56,7 +56,10 @@ data class MainUiState(
     val profileError: String? = null,
     val activeLegalDoc: LegalDocType? = null,
     val showAdConfigScreen: Boolean = false,
-    val showEditProfileDialog: Boolean = false
+    val showEditProfileDialog: Boolean = false,
+    val backendStatusLabel: String = "Checking backend...",
+    val backendSsvActive: Boolean = false,
+    val remoteConfigSyncLabel: String = "Bundled default"
 )
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
@@ -66,6 +69,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val authRepo = app.authRepository
     private val adConfigRepo = app.adConfigRepository
     private val adManager = app.adManager
+    private val backendApi = app.backendApiClient
 
     private val _uiState = MutableStateFlow(MainUiState())
     val uiState: StateFlow<MainUiState> = _uiState.asStateFlow()
@@ -85,6 +89,63 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             remoteConfigUrl = remoteUrl
         )
         startCooldownTicker()
+        syncBackendAndRemoteConfig(silent = true)
+    }
+
+    fun syncBackendAndRemoteConfig(silent: Boolean = false) {
+        viewModelScope.launch {
+            backendApi.checkHealth().fold(
+                onSuccess = { health ->
+                    _uiState.update {
+                        it.copy(
+                            backendStatusLabel = "Online (${health.region.ifBlank { "cloud" }} • ${health.mode})",
+                            backendSsvActive = health.ssvConfigured
+                        )
+                    }
+                },
+                onFailure = {
+                    _uiState.update {
+                        it.copy(
+                            backendStatusLabel = "Offline (local fallback active)",
+                            backendSsvActive = false
+                        )
+                    }
+                }
+            )
+
+            val url = _uiState.value.remoteConfigUrl
+            if (url.startsWith("https://")) {
+                adConfigRepo.fetchRemoteConfig(url).fold(
+                    onSuccess = { fetched ->
+                        _uiState.update {
+                            it.copy(
+                                adConfig = fetched,
+                                resolvedRewardedProvider = adManager.resolveRewardedProvider(fetched),
+                                remoteConfigSyncLabel = "Synced remote v${fetched.configVersion}",
+                                snackbarMessage = if (!silent) {
+                                    "Synced remote config v${fetched.configVersion} from backend."
+                                } else {
+                                    it.snackbarMessage
+                                }
+                            )
+                        }
+                        persistCurrentState()
+                    },
+                    onFailure = {
+                        _uiState.update {
+                            it.copy(
+                                remoteConfigSyncLabel = "Cached/offline fallback",
+                                snackbarMessage = if (!silent) {
+                                    "Using cached config (remote unreachable)."
+                                } else {
+                                    it.snackbarMessage
+                                }
+                            )
+                        }
+                    }
+                )
+            }
+        }
     }
 
     private fun startCooldownTicker() {

@@ -5,6 +5,7 @@ import com.codeera.perkpulse.data.ads.AdConfigRepository
 import com.codeera.perkpulse.data.ads.AdManager
 import com.codeera.perkpulse.data.auth.AuthRepository
 import com.codeera.perkpulse.data.auth.DemoAuthRepository
+import com.codeera.perkpulse.data.network.BackendApiClient
 import com.codeera.perkpulse.data.storage.LocalStore
 
 class PerkPulseApp : Application() {
@@ -16,6 +17,8 @@ class PerkPulseApp : Application() {
         private set
     lateinit var adManager: AdManager
         private set
+    lateinit var backendApiClient: BackendApiClient
+        private set
 
     override fun onCreate() {
         super.onCreate()
@@ -23,5 +26,6 @@ class PerkPulseApp : Application() {
         authRepository = DemoAuthRepository()
         adConfigRepository = AdConfigRepository(this)
         adManager = AdManager()
+        backendApiClient = BackendApiClient()
     }
 }

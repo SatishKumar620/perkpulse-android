@@ -150,6 +150,9 @@ fun PerkPulseRoot(viewModel: MainViewModel) {
                             MainTab.PROFILE -> ProfileScreen(
                                 user = state.userProfile!!,
                                 wallet = state.wallet,
+                                backendStatusLabel = state.backendStatusLabel,
+                                remoteConfigSyncLabel = state.remoteConfigSyncLabel,
+                                onRefreshBackend = { viewModel.syncBackendAndRemoteConfig(silent = false) },
                                 onEditProfile = { viewModel.setShowEditProfileDialog(true) },
                                 onToggleEmeraldTheme = viewModel::toggleEquipTheme,
                                 onOpenAdConfig = { viewModel.setShowAdConfigScreen(true) },

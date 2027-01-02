@@ -65,6 +65,9 @@ import com.codeera.perkpulse.ui.theme.PpTextSecondary
 fun ProfileScreen(
     user: UserProfile,
     wallet: WalletState,
+    backendStatusLabel: String,
+    remoteConfigSyncLabel: String,
+    onRefreshBackend: () -> Unit,
     onEditProfile: () -> Unit,
     onToggleEmeraldTheme: (Boolean) -> Unit,
     onOpenAdConfig: () -> Unit,
@@ -123,6 +126,27 @@ fun ProfileScreen(
                 }
                 TextButton(onClick = onEditProfile) {
                     Icon(Icons.Rounded.Edit, contentDescription = "Edit", modifier = Modifier.size(18.dp))
+                }
+            }
+        }
+
+        // Live Backend & Remote Config Status
+        Surface(
+            color = PpSurface,
+            shape = RoundedCornerShape(14.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .border(1.dp, PpOutline, RoundedCornerShape(14.dp))
+                .clickable(onClick = onRefreshBackend)
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Cloud Backend: $backendStatusLabel", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                    Text("Ad Config: $remoteConfigSyncLabel • Tap to refresh", style = MaterialTheme.typography.bodySmall, color = PpTextSecondary)
                 }
             }
         }

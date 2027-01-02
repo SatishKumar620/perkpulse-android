@@ -255,15 +255,19 @@ app.post("/api/v1/profile", requireFirebaseUser, async (req, res) => {
       const existing = await tx.get(userRef);
       const walletExisting = await tx.get(walletRef);
 
+      const effectiveRegion = (existing.exists && existing.data().profileCompleted)
+        ? existing.data().regionCode
+        : cleanRegion;
+
       tx.set(
         userRef,
         {
           uid,
           displayName: cleanName,
           username: cleanHandle,
-          avatarEmoji: String(avatarEmoji).slice(0, 8),
-          avatarColorHex: Number(avatarColorHex) || 0xFF6C63FF,
-          regionCode: cleanRegion,
+          avatarEmoji: String(avatarEmoji).slice(0, 16),
+          avatarColorHex: Math.trunc(Number(avatarColorHex) || 0xFF6C63FF),
+          regionCode: effectiveRegion,
           acceptedTerms: true,
           confirmedMinAge: true,
           profileCompleted: true,
@@ -307,8 +311,30 @@ app.post("/api/v1/profile", requireFirebaseUser, async (req, res) => {
   }
 });
 
+app.get("/api/v1/history", requireFirebaseUser, async (req, res) => {
+  const uid = req.user.uid;
+  try {
+    const [ledgersSnap, redemptionsSnap] = await Promise.all([
+      db.collection("ledgers").where("ownerId", "==", uid).limit(50).get(),
+      db.collection("redemptions").where("ownerId", "==", uid).limit(50).get()
+    ]);
+    return res.json({
+      ledgers: ledgersSnap.docs.map((d) => d.data()),
+      redemptions: redemptionsSnap.docs.map((d) => d.data())
+    });
+  } catch (err) {
+    console.error("GET /api/v1/history failed:", err);
+    return res.status(500).json({ error: "Failed to fetch history." });
+  }
+});
+
 app.post("/api/v1/redemptions", requireFirebaseUser, async (req, res) => {
   const uid = req.user.uid;
+  if (req.user.email_verified !== true) {
+    return res.status(403).json({
+      error: "Please verify your email address before requesting digital recharge codes."
+    });
+  }
   const rewardId = String(req.body?.rewardId || "").trim();
   const item = VOUCHER_CATALOG.get(rewardId);
   if (!item) {

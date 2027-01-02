@@ -1,23 +1,25 @@
 rules_version = '2';
 
 // Assumed Data Model (Database: perkpulse-db, Firestore Enterprise):
-// - users/{userId}: PII-free profile -> uid: string (immutable, == userId), displayName: string (2..60),
-//   username: string (3..20, ^[a-z0-9_]+$), avatarEmoji: string (<=8), avatarColorHex: number,
-//   regionCode: string ('IN'|'US'|'GLOBAL'), acceptedTerms: bool, confirmedMinAge: bool,
-//   profileCompleted: bool, role: string ('user' only, immutable), createdAt: timestamp, updatedAt: timestamp
-// - users_private/{userId}: Private PII -> uid: string (immutable, == userId), email: string (<=254),
-//   authProvider: string (<=64), updatedAt: timestamp
-// - wallets/{userId}: Server-authoritative wallet balances (appCoins, voucherPoints, adsWatchedToday, streakDays, unlockedPerkIds)
-// - ledgers/{entryId}: Server-authoritative earning/spending ledger (ownerId == uid)
-// - redemptions/{redemptionId}: Server-authoritative recharge-code redemption requests (ownerId == uid)
+// - users/{userId}: PII-free profile -> uid: string (immutable, == userId), displayName: string (2..60, non-blank),
+//   username: string (3..20, ^[a-z0-9_]+$), avatarEmoji: string (1..16), avatarColorHex: int (0..0xFFFFFFFF),
+//   regionCode: string ('IN'|'US'|'GLOBAL', immutable after profileCompleted), acceptedTerms: bool,
+//   confirmedMinAge: bool, profileCompleted: bool (if true, consent flags must both be true),
+//   role: string ('user' only, immutable), createdAt: timestamp (== request.time on create, immutable),
+//   updatedAt: timestamp (== request.time on create/update)
+// - users_private/{userId}: Private PII managed strictly by backend Admin SDK (email, authProvider, updatedAt)
+// - wallets/{userId}: Server-authoritative balances managed strictly by backend Admin SDK
+// - ledgers/{entryId}: Server-authoritative audit ledger (ownerId == uid)
+// - redemptions/{redemptionId}: Server-authoritative redemption queue (ownerId == uid)
 // - ssv_transactions/{txId}: Server-only SSV postback idempotency log
 //
 // Access Matrix:
-// - users/{userId}: get/delete: owner; list: denied; create: owner (uid == userId, role == 'user', valid schema); update: owner (immutable uid/role/createdAt, valid schema)
-// - users_private/{userId}: get/delete: owner; list: denied; create/update: owner (uid == userId, valid email, valid schema)
+// - users/{userId}: get: owner; list/delete: denied (deletion via DELETE /api/v1/me);
+//   create: owner (valid schema, uid/role/timestamps); update: owner (valid schema, immutable uid/role/createdAt/regionCode-once-complete)
+// - users_private/{userId}: get: owner; list/create/update/delete: denied (Admin SDK backend only)
 // - wallets/{userId}: get: owner; list/create/update/delete: denied (Admin SDK backend only)
-// - ledgers/{entryId}: get/list: owner (resource.data.ownerId == request.auth.uid); create/update/delete: denied (Admin SDK backend only)
-// - redemptions/{redemptionId}: get/list: owner (resource.data.ownerId == request.auth.uid); create/update/delete: denied (Admin SDK backend only)
+// - ledgers/{entryId}: get: owner (resource != null); list: owner (resource.data.ownerId == uid); writes: denied
+// - redemptions/{redemptionId}: get: owner (resource != null); list: owner (resource.data.ownerId == uid); writes: denied
 // - ssv_transactions/{txId}: all client access denied (Admin SDK backend only)
 
 service cloud.firestore {
@@ -30,81 +32,66 @@ service cloud.firestore {
       return isAuthenticated() && request.auth.uid == userId;
     }
 
-    function hasRequiredFields(fields) {
-      return request.resource.data.keys().hasAll(fields);
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
     }
 
-    function hasOnlyAllowedFields(fields) {
-      return request.resource.data.keys().hasOnly(fields);
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
     }
 
     function areImmutableFieldsUnchanged(fields) {
       return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
     }
 
-    function isValidEmail(email) {
-      return email is string
-        && email.size() >= 5
-        && email.size() <= 254
-        && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+[.][a-zA-Z]{2,}$");
-    }
-
     function isValidUserProfile(data) {
-      return hasRequiredFields([
+      return hasRequiredFields(data, [
           'uid', 'displayName', 'username', 'avatarEmoji', 'avatarColorHex',
-          'regionCode', 'acceptedTerms', 'confirmedMinAge', 'profileCompleted', 'role'
+          'regionCode', 'acceptedTerms', 'confirmedMinAge', 'profileCompleted',
+          'role', 'createdAt', 'updatedAt'
         ])
-        && hasOnlyAllowedFields([
+        && hasOnlyAllowedFields(data, [
           'uid', 'displayName', 'username', 'avatarEmoji', 'avatarColorHex',
           'regionCode', 'acceptedTerms', 'confirmedMinAge', 'profileCompleted',
           'role', 'createdAt', 'updatedAt'
         ])
         && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128
-        && data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 60
+        && data.displayName is string
+        && data.displayName.size() >= 2 && data.displayName.size() <= 60
+        && data.displayName.matches(".*\\S.*")
         && data.username is string && data.username.matches("^[a-z0-9_]{3,20}$")
-        && data.avatarEmoji is string && data.avatarEmoji.size() >= 1 && data.avatarEmoji.size() <= 8
-        && data.avatarColorHex is number
+        && data.avatarEmoji is string && data.avatarEmoji.size() >= 1 && data.avatarEmoji.size() <= 16
+        && data.avatarColorHex is int && data.avatarColorHex >= 0 && data.avatarColorHex <= 4294967295
         && data.regionCode in ['IN', 'US', 'GLOBAL']
         && data.acceptedTerms is bool
         && data.confirmedMinAge is bool
         && data.profileCompleted is bool
+        && (!data.profileCompleted || (data.acceptedTerms && data.confirmedMinAge))
         && data.role == 'user'
-        && (!('createdAt' in data) || data.createdAt is timestamp)
-        && (!('updatedAt' in data) || data.updatedAt is timestamp);
-    }
-
-    function isValidUserPrivate(data) {
-      return hasRequiredFields(['uid', 'email', 'authProvider'])
-        && hasOnlyAllowedFields(['uid', 'email', 'authProvider', 'updatedAt'])
-        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128
-        && isValidEmail(data.email)
-        && data.authProvider is string && data.authProvider.size() >= 1 && data.authProvider.size() <= 64
-        && (!('updatedAt' in data) || data.updatedAt is timestamp);
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
     }
 
     match /users/{userId} {
-      allow get, delete: if isOwner(userId);
-      allow list: if false;
+      allow get: if isOwner(userId);
+      allow list, delete: if false;
       allow create: if isOwner(userId)
         && request.resource.data.uid == userId
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.role == 'user'
+        && request.resource.data.createdAt == request.time
         && isValidUserProfile(request.resource.data);
       allow update: if isOwner(userId)
+        && request.resource.data.uid == userId
         && areImmutableFieldsUnchanged(['uid', 'role', 'createdAt'])
+        && (!resource.data.get('profileCompleted', false) || areImmutableFieldsUnchanged(['regionCode', 'acceptedTerms', 'confirmedMinAge', 'profileCompleted']))
         && isValidUserProfile(request.resource.data);
     }
 
     match /users_private/{userId} {
-      allow get, delete: if isOwner(userId);
-      allow list: if false;
-      allow create: if isOwner(userId)
-        && request.resource.data.uid == userId
-        && request.resource.data.uid == request.auth.uid
-        && isValidUserPrivate(request.resource.data);
-      allow update: if isOwner(userId)
-        && areImmutableFieldsUnchanged(['uid'])
-        && isValidUserPrivate(request.resource.data);
+      allow get: if isOwner(userId);
+      allow list, create, update, delete: if false;
     }
 
     match /wallets/{userId} {
@@ -113,12 +100,14 @@ service cloud.firestore {
     }
 
     match /ledgers/{entryId} {
-      allow get, list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow get: if isAuthenticated() && resource != null && resource.data.get('ownerId', '') == request.auth.uid;
+      allow list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
       allow create, update, delete: if false;
     }
 
     match /redemptions/{redemptionId} {
-      allow get, list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow get: if isAuthenticated() && resource != null && resource.data.get('ownerId', '') == request.auth.uid;
+      allow list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
       allow create, update, delete: if false;
     }
 
