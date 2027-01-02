@@ -158,7 +158,13 @@ fun PerkPulseRoot(viewModel: MainViewModel) {
                             onToggleDarkMode = viewModel::toggleQuickDarkMode,
                             onOpenFaq = viewModel::openFaq,
                             onReplayTour = viewModel::replayTour,
-                            onProviderClick = viewModel::signInWithProvider,
+                            onProviderClick = { provider, email, password, isSignUp ->
+                                if (provider == com.codeera.perkpulse.data.model.AuthProviderType.GOOGLE && activity != null) {
+                                    viewModel.signInWithGoogleActivity(activity)
+                                } else {
+                                    viewModel.signInWithProvider(provider, email, password, isSignUp)
+                                }
+                            },
                             onOpenLegal = viewModel::openLegalDoc
                         )
                     }

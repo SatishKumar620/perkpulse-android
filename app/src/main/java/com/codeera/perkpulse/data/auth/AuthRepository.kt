@@ -1,16 +1,23 @@
 package com.codeera.perkpulse.data.auth
 
+import android.app.Activity
 import com.codeera.perkpulse.data.model.AuthProviderType
 import com.codeera.perkpulse.data.model.UserProfile
 import java.util.UUID
 
 interface AuthRepository {
+    val isLiveFirebase: Boolean
+        get() = false
+
     suspend fun signInWithProvider(
         provider: AuthProviderType,
         emailInput: String? = null,
         passwordInput: String? = null,
         isSignUp: Boolean = false
     ): Result<UserProfile>
+
+    suspend fun signInWithGoogleActivity(activity: Activity): Result<UserProfile> =
+        signInWithProvider(AuthProviderType.GOOGLE)
 
     suspend fun completeOrUpdateProfile(
         existing: UserProfile,

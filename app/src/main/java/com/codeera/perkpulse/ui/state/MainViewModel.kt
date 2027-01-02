@@ -233,6 +233,37 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update { it.copy(profileError = null) }
     }
 
+    fun signInWithGoogleActivity(activity: android.app.Activity) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isBusy = true, authError = null) }
+            val result = authRepo.signInWithGoogleActivity(activity)
+            result.fold(
+                onSuccess = { profile ->
+                    _uiState.update {
+                        it.copy(
+                            userProfile = profile,
+                            isBusy = false,
+                            snackbarMessage = if (authRepo.isLiveFirebase) {
+                                "Signed in with Google."
+                            } else {
+                                "Signed in with Google (Demo Mode)."
+                            }
+                        )
+                    }
+                    persistCurrentState()
+                },
+                onFailure = { error ->
+                    _uiState.update {
+                        it.copy(
+                            isBusy = false,
+                            authError = error.message ?: "Google Sign-In failed."
+                        )
+                    }
+                }
+            )
+        }
+    }
+
     fun signInWithProvider(
         provider: AuthProviderType,
         emailInput: String? = null,
@@ -248,7 +279,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         it.copy(
                             userProfile = profile,
                             isBusy = false,
-                            snackbarMessage = "Signed in with ${provider.displayName} (Demo Mode)."
+                            snackbarMessage = if (authRepo.isLiveFirebase) {
+                                "Signed in with ${provider.displayName}."
+                            } else {
+                                "Signed in with ${provider.displayName} (Demo Mode)."
+                            }
                         )
                     }
                     persistCurrentState()

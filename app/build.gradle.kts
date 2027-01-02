@@ -5,6 +5,11 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
+val hasGoogleServicesJson = file("google-services.json").exists()
+if (hasGoogleServicesJson) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 android {
     namespace = "com.codeera.perkpulse"
     compileSdk = 35
@@ -21,6 +26,9 @@ android {
             useSupportLibrary = true
         }
 
+        // Automatically activates live Firebase Auth when app/google-services.json is present.
+        buildConfigField("boolean", "FIREBASE_ENABLED", hasGoogleServicesJson.toString())
+
         // Live HTTPS backend & policy pages hosted on Google Cloud Run (Starter Tier).
         buildConfigField("String", "BACKEND_API_URL", "\"https://perkpulse-backend-307234191558.asia-southeast1.run.app\"")
         buildConfigField("String", "PRIVACY_POLICY_URL", "\"https://perkpulse-backend-307234191558.asia-southeast1.run.app/privacy\"")
@@ -30,6 +38,19 @@ android {
         buildConfigField("String", "REMOTE_AD_CONFIG_URL", "\"https://perkpulse-backend-307234191558.asia-southeast1.run.app/ad_config.json\"")
         // Keep false in production builds to hide the local Developer Ad Config panel from end users.
         buildConfigField("boolean", "ALLOW_LOCAL_AD_CONFIG_UI", "true")
+    }
+
+    // Use a fixed debug keystore in CI (via env vars from GitHub Secrets) so SHA-1 stays constant.
+    val debugKeystorePath = System.getenv("DEBUG_KEYSTORE_PATH")
+    if (!debugKeystorePath.isNullOrBlank() && file(debugKeystorePath).exists()) {
+        signingConfigs {
+            getByName("debug") {
+                storeFile = file(debugKeystorePath)
+                storePassword = System.getenv("DEBUG_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("DEBUG_KEY_ALIAS")
+                keyPassword = System.getenv("DEBUG_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
@@ -83,25 +104,20 @@ dependencies {
     implementation(libs.androidx.material.icons.extended)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.kotlinx.coroutines.play.services)
     implementation(libs.kotlinx.serialization.json)
+
+    // Live Firebase Auth + Google Credential Manager (auto-activates when google-services.json exists)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play.services.auth)
+    implementation(libs.google.identity.googleid)
 
     // Live Ad SDKs wired with official test IDs by default (App Coins ONLY — never gift cards!)
     implementation(libs.google.play.services.ads)
     implementation(libs.google.ump)
     implementation(libs.unity.ads)
-
-    // -------------------------------------------------------------------------
-    // EXTERNAL-ACCOUNT SDKs (Require your own app IDs / google-services.json):
-    //   Firebase Auth (Google, Facebook, X/Twitter, Email):
-    //   implementation(platform("com.google.firebase:firebase-bom:33.5.1"))
-    //   implementation("com.google.firebase:firebase-auth")
-    //   implementation("androidx.credentials:credentials:1.3.0")
-    //   implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
-    //   implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
-    //   implementation("com.facebook.android:facebook-login:17.0.2")
-    //
-    //   See docs/FIREBASE_AUTH_REPOSITORY_EXAMPLE.kt and docs/SETUP.md.
-    // -------------------------------------------------------------------------
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

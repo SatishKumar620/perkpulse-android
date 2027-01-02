@@ -6,6 +6,7 @@ import com.codeera.perkpulse.data.ads.AdManager
 import com.codeera.perkpulse.data.ads.LiveAdSdkBridge
 import com.codeera.perkpulse.data.auth.AuthRepository
 import com.codeera.perkpulse.data.auth.DemoAuthRepository
+import com.codeera.perkpulse.data.auth.FirebaseAuthRepository
 import com.codeera.perkpulse.data.network.BackendApiClient
 import com.codeera.perkpulse.data.storage.LocalStore
 
@@ -26,10 +27,14 @@ class PerkPulseApp : Application() {
     override fun onCreate() {
         super.onCreate()
         localStore = LocalStore(this)
-        authRepository = DemoAuthRepository()
         adConfigRepository = AdConfigRepository(this)
         adManager = AdManager()
         backendApiClient = BackendApiClient()
         liveAdSdkBridge = LiveAdSdkBridge(this)
+        authRepository = if (BuildConfig.FIREBASE_ENABLED) {
+            FirebaseAuthRepository(this, backendApiClient)
+        } else {
+            DemoAuthRepository()
+        }
     }
 }

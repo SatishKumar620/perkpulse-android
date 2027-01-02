@@ -150,7 +150,11 @@ fun AuthScreen(
                     modifier = Modifier.size(24.dp)
                 )
                 Text(
-                    text = "Demo Auth active while Firebase credentials are configured. All policy guardrails are enabled.",
+                    text = if (com.codeera.perkpulse.BuildConfig.FIREBASE_ENABLED) {
+                        "Live Firebase Auth active (Email & Google ready; Facebook/X require Meta/X app keys). All policy guardrails enabled."
+                    } else {
+                        "Demo Auth active while google-services.json is absent. All policy guardrails are enabled."
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = c.textSecondary
                 )
