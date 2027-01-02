@@ -1,10 +1,10 @@
-# PerkPulse (`perkpulse-android`)
+# Rewardix (`perkpulse-android`)
 
 A clean, modern, **policy-compliant Android app** built with **Kotlin + Jetpack Compose + Material 3**.
 
 Users can sign in/up using **Google, Facebook, X (Twitter), or Email**, create their profile, earn rewards using a **compliant dual-wallet system**, and request **digital Google Play recharge codes (no bank account required)** strictly through **Server-Side Verified (SSV) Offerwall points** — while keeping **Google AdMob / Unity Ads** rewarded video strictly for **non-monetary in-app perks**.
 
-> **Important Policy Notice:** Google AdMob and Unity Ads explicitly **prohibit** rewarding users with cash, gift cards, or real-world monetary items for watching standard rewarded ads. PerkPulse enforces this rule in code via [`PolicyEnforcer.kt`](app/src/main/java/com/codeera/perkpulse/data/policy/PolicyEnforcer.kt). Read [`docs/POLICY_COMPLIANCE.md`](docs/POLICY_COMPLIANCE.md) before launching!
+> **Important Policy Notice:** Google AdMob and Unity Ads explicitly **prohibit** rewarding users with cash, gift cards, or real-world monetary items for watching standard rewarded ads. Rewardix enforces this rule in code via [`PolicyEnforcer.kt`](app/src/main/java/com/codeera/perkpulse/data/policy/PolicyEnforcer.kt). Read [`docs/POLICY_COMPLIANCE.md`](docs/POLICY_COMPLIANCE.md) before launching!
 
 ---
 
@@ -73,4 +73,4 @@ Debug APK output: `app/build/outputs/apk/debug/app-debug.apk`
 
 ## Disclaimer
 
-PerkPulse is an independent sample/starter project. It is **not affiliated with, endorsed by, or sponsored by Google LLC, Google Play, Meta Platforms (Facebook), X Corp. (Twitter), or Garena / Free Fire**. All trademarks belong to their respective owners.
+Rewardix is an independent sample/starter project. It is **not affiliated with, endorsed by, or sponsored by Google LLC, Google Play, Meta Platforms (Facebook), X Corp. (Twitter), or Garena / Free Fire**. All trademarks belong to their respective owners.

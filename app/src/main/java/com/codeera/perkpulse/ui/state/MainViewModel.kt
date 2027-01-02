@@ -608,7 +608,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             deliveryEmail = user.email,
             regionCode = item.regionCode ?: user.regionCode,
             maskedCodeNote = if (item.category == RewardCategory.IN_APP_PERK) {
-                "Activated on your PerkPulse profile"
+                "Activated on your Rewardix profile"
             } else {
                 "Queued for backend SSV check. Real gift-card codes are emailed only after server verification."
             },
@@ -622,7 +622,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             amount = item.cost,
             title = "Redeemed: ${item.title}",
             detail = "Ref ${redemption.id}",
-            providerName = "PerkPulse Catalog",
+            providerName = "Rewardix Catalog",
             status = status.label,
             timestampMs = now
         )
@@ -669,6 +669,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun updateAdConfig(
         activeProvider: AdProviderType,
         testMode: Boolean,
+        bannerEnabled: Boolean,
+        bannerAdUnitId: String,
         dailyCap: Int,
         cooldownSec: Int,
         coinsPerAd: Int,
@@ -682,6 +684,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 activeProvider
             },
             testMode = testMode,
+            bannerEnabled = bannerEnabled,
+            bannerAdUnitId = bannerAdUnitId.trim(),
             dailyRewardedAdCap = dailyCap.coerceIn(1, 50),
             cooldownSeconds = cooldownSec.coerceIn(5, 600),
             coinsPerRewardedAd = coinsPerAd.coerceIn(1, 500),

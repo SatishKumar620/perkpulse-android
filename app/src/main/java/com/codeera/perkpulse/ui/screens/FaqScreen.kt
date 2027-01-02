@@ -53,7 +53,7 @@ private val faqItems = listOf(
     ),
     FaqItem(
         "Can I use my Google Play balance for in-game purchases?",
-        "Yes, eligible Google Play balance can be spent on supported apps, games, and in-app items on Google Play in your country. PerkPulse is an independent app and is not affiliated with Google, Garena, or Free Fire."
+        "Yes, eligible Google Play balance can be spent on supported apps, games, and in-app items on Google Play in your country. Rewardix is an independent app and is not affiliated with Google, Garena, or Free Fire."
     ),
     FaqItem(
         "Why does my recharge code show Pending Server Verification?",
@@ -65,7 +65,7 @@ private val faqItems = listOf(
     ),
     FaqItem(
         "How do I switch between Light and Dark mode?",
-        "PerkPulse starts in clean Light mode by default. Open Profile and tap Light, Dark, or Auto under Appearance to switch anytime — including a comfortable Dark theme for night use."
+        "Rewardix starts in clean Light mode by default. Open Profile and tap Light, Dark, or Auto under Appearance to switch anytime — including a comfortable Dark theme for night use."
     ),
     FaqItem(
         "How do I delete my account and personal data?",

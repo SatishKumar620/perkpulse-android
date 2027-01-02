@@ -211,7 +211,7 @@ fun ProfileScreen(
             icon = Icons.Rounded.PlayLesson,
             iconTint = c.cyan,
             title = "Replay Starting Tour",
-            subtitle = "Quick 4-step walkthrough of PerkPulse",
+            subtitle = "Quick 4-step walkthrough of Rewardix",
             onClick = onReplayTour
         )
 
@@ -289,7 +289,7 @@ fun ProfileScreen(
             title = { Text("Delete Account Permanently?", fontWeight = FontWeight.Bold) },
             text = {
                 Text(
-                    "This permanently deletes your PerkPulse profile, App Coins, Voucher Points, and activity history from this device (and triggers backend deletion when Firebase is connected). This cannot be undone."
+                    "This permanently deletes your Rewardix profile, App Coins, Voucher Points, and activity history from this device (and triggers backend deletion when Firebase is connected). This cannot be undone."
                 )
             },
             confirmButton = {

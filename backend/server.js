@@ -48,7 +48,7 @@ function pageShell(title, bodyHtml) {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>${title} — PerkPulse</title>
+  <title>${title} — Rewardix</title>
   <style>
     :root { color-scheme: dark; }
     body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #0b1020; color: #f8fafc; line-height: 1.6; padding: 32px 16px; }
@@ -70,7 +70,7 @@ function pageShell(title, bodyHtml) {
 <body>
   <main>
     ${bodyHtml}
-    <footer>PerkPulse is an independent app and is not affiliated with, endorsed by, or sponsored by Google LLC, Google Play, Meta, X Corp., or Garena / Free Fire.</footer>
+    <footer>Rewardix is an independent app and is not affiliated with, endorsed by, or sponsored by Google LLC, Google Play, Meta, X Corp., or Garena / Free Fire.</footer>
   </main>
 </body>
 </html>`;
@@ -101,8 +101,8 @@ async function requireFirebaseUser(req, res, next) {
 app.get("/", (_req, res) => {
   res.type("html").send(pageShell("Backend & Policy Portal", `
     <span class="badge">Live on Google Cloud Run • ${REGION}</span>
-    <h1>PerkPulse Backend &amp; Policy Portal</h1>
-    <p>Hosted legal pages, remote ad configuration, and server-side verification API for the PerkPulse Android app.</p>
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:10px"><img src="/logo.png" alt="Rewardix" style="width:56px;height:56px;border-radius:14px;background:#fff;padding:6px"/><h1 style="margin:0">Rewardix Backend &amp; Policy Portal</h1></div>
+    <p>Hosted legal pages, remote ad configuration, and server-side verification API for the Rewardix Android app.</p>
     <div class="grid">
       <a class="card" href="/privacy"><strong>Privacy Policy</strong><small>Google Play Data Safety link</small></a>
       <a class="card" href="/terms"><strong>Terms of Service</strong><small>Dual-wallet &amp; region rules</small></a>
@@ -117,8 +117,8 @@ app.get("/", (_req, res) => {
 app.get("/privacy", (_req, res) => {
   res.type("html").send(pageShell("Privacy Policy", `
     <span class="badge">Effective: January 2027</span>
-    <h1>PerkPulse Privacy Policy</h1>
-    <p>PerkPulse respects your privacy. This policy explains what data the app collects and how it is used.</p>
+    <h1>Rewardix Privacy Policy</h1>
+    <p>Rewardix respects your privacy. This policy explains what data the app collects and how it is used.</p>
     <h2>1. Data Collected</h2>
     <ul>
       <li>Sign-in account details from your chosen provider (Google, Facebook, X, or email).</li>
@@ -136,10 +136,10 @@ app.get("/privacy", (_req, res) => {
 app.get("/terms", (_req, res) => {
   res.type("html").send(pageShell("Terms of Service", `
     <span class="badge">Dual-Wallet Compliance</span>
-    <h1>PerkPulse Terms of Service</h1>
+    <h1>Rewardix Terms of Service</h1>
     <h2>1. Separate Wallets</h2>
     <ul>
-      <li><strong>App Coins:</strong> Earned from optional rewarded ads (AdMob, Unity Ads, etc.). Non-monetary and redeemable <em>only</em> for in-app perks inside PerkPulse.</li>
+      <li><strong>App Coins:</strong> Earned from optional rewarded ads (AdMob, Unity Ads, etc.). Non-monetary and redeemable <em>only</em> for in-app perks inside Rewardix.</li>
       <li><strong>Voucher Points:</strong> Earned solely from authorized Offerwall / survey partners verified server-side via SSV. Eligible for region-locked digital Google Play recharge codes where available.</li>
     </ul>
     <h2>2. Anti-Fraud &amp; Region Locks</h2>
@@ -152,10 +152,10 @@ app.get("/terms", (_req, res) => {
 app.get("/delete-account", (_req, res) => {
   res.type("html").send(pageShell("Delete Account & Data", `
     <span class="badge">Google Play Account Deletion Resource</span>
-    <h1>Delete Your PerkPulse Account &amp; Data</h1>
+    <h1>Delete Your Rewardix Account &amp; Data</h1>
     <ol>
-      <li><strong>In-App (Instant):</strong> Open PerkPulse &rarr; <strong>Profile</strong> &rarr; <strong>Delete Account &amp; Data</strong> &rarr; confirm deletion.</li>
-      <li><strong>By Email Request:</strong> Email <code>${SUPPORT_EMAIL}</code> from your registered email with subject <code>Delete PerkPulse Account</code>.</li>
+      <li><strong>In-App (Instant):</strong> Open Rewardix &rarr; <strong>Profile</strong> &rarr; <strong>Delete Account &amp; Data</strong> &rarr; confirm deletion.</li>
+      <li><strong>By Email Request:</strong> Email <code>${SUPPORT_EMAIL}</code> from your registered email with subject <code>Delete Rewardix Account</code>.</li>
     </ol>
     <h2>Data Deleted</h2>
     <ul>
@@ -164,6 +164,13 @@ app.get("/delete-account", (_req, res) => {
     </ul>
     <p>Minimal accounting/anti-fraud logs for already-fulfilled digital recharge codes may be retained up to 90 days where required by law.</p>
   `));
+});
+
+app.get("/logo.png", (_req, res) => {
+  const logoPath = path.join(__dirname, "public", "logo.png");
+  if (!fs.existsSync(logoPath)) return res.status(404).end();
+  res.setHeader("Cache-Control", "public, max-age=86400");
+  return res.type("image/png").sendFile(logoPath);
 });
 
 app.get("/app-ads.txt", (_req, res) => {
@@ -507,5 +514,5 @@ app.get("/api/v1/offerwall/postback", async (req, res) => {
 });
 
 app.listen(PORT, "0.0.0.0", () => {
-  console.log(`PerkPulse backend listening on :${PORT} (project=${PROJECT_ID}, db=${DATABASE_ID})`);
+  console.log(`Rewardix backend listening on :${PORT} (project=${PROJECT_ID}, db=${DATABASE_ID})`);
 });

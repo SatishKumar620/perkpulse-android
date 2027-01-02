@@ -1,8 +1,10 @@
 {
-  "configVersion": 1,
-  "activeRewardedProvider": "DEMO",
+  "configVersion": 2,
+  "activeRewardedProvider": "ADMOB",
   "waterfallOrder": ["ADMOB", "UNITY_ADS", "APPLOVIN_MAX", "DEMO"],
   "activeOfferwallProvider": "OFFERWALL",
+  "bannerEnabled": true,
+  "bannerAdUnitId": "ca-app-pub-3940256099942544/6300978111",
   "testMode": true,
   "dailyRewardedAdCap": 15,
   "cooldownSeconds": 30,
@@ -15,7 +17,7 @@
       "rewardedPlacementId": "ca-app-pub-3940256099942544/5224354917",
       "apiEndpoint": "",
       "allowsVoucherPoints": false,
-      "notes": "Google AdMob official test IDs. Policy strictly restricts rewarded ads to non-monetary in-app perks ONLY."
+      "notes": "Google AdMob official test IDs enabled by default. Replace with live IDs after Play Store listing. App Coins ONLY."
     },
     "UNITY_ADS": {
       "enabled": true,
@@ -23,7 +25,7 @@
       "rewardedPlacementId": "Rewarded_Android",
       "apiEndpoint": "",
       "allowsVoucherPoints": false,
-      "notes": "Unity Ads rewarded inventory policy restricts real-world rewards unless written approval is obtained from Unity."
+      "notes": "Unity Ads official test Game ID. In-app rewards ONLY unless written approval is obtained from Unity."
     },
     "APPLOVIN_MAX": {
       "enabled": false,
@@ -31,15 +33,15 @@
       "rewardedPlacementId": "YOUR_REWARDED_AD_UNIT_ID",
       "apiEndpoint": "",
       "allowsVoucherPoints": false,
-      "notes": "Configure via AppLovin MAX mediation dashboard for waterfall bidding across multiple networks."
+      "notes": "Configure via AppLovin MAX mediation dashboard before enabling."
     },
     "OFFERWALL": {
       "enabled": true,
       "appId": "YOUR_OFFERWALL_APP_ID",
       "rewardedPlacementId": "default_offerwall",
-      "apiEndpoint": "https://your-backend.example.com/api/v1/offerwall/postback",
+      "apiEndpoint": "https://perkpulse-backend-307234191558.asia-southeast1.run.app/api/v1/offerwall/postback",
       "allowsVoucherPoints": true,
-      "notes": "Compliant offerwall/survey partner slot (e.g., Tapjoy, Adjoe, Ayet-Studios, AdGate). Requires Server-Side Verification (SSV)."
+      "notes": "Compliant offerwall/survey partner slot. Requires upgraded project with Secret Manager for live HMAC SSV."
     },
     "DEMO": {
       "enabled": true,
@@ -47,7 +49,7 @@
       "rewardedPlacementId": "demo-rewarded",
       "apiEndpoint": "",
       "allowsVoucherPoints": false,
-      "notes": "Safe local simulator for development and testing without risking invalid traffic bans."
+      "notes": "Safe local fallback simulator if offline or no live ad fills."
     }
   }
 }

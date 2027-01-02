@@ -13,7 +13,7 @@ object RewardCatalog {
         RewardItem(
             id = "perk_theme_emerald",
             title = "Emerald Pulse Theme",
-            subtitle = "Unlocks the neon emerald accent inside PerkPulse",
+            subtitle = "Unlocks the neon emerald accent inside Rewardix",
             category = RewardCategory.IN_APP_PERK,
             walletType = WalletType.APP_COINS,
             cost = 50,
@@ -33,7 +33,7 @@ object RewardCatalog {
         RewardItem(
             id = "perk_badge_early",
             title = "Verified Pioneer Badge",
-            subtitle = "Displays a founder emblem on your PerkPulse profile",
+            subtitle = "Displays a founder emblem on your Rewardix profile",
             category = RewardCategory.IN_APP_PERK,
             walletType = WalletType.APP_COINS,
             cost = 120,

@@ -30,12 +30,12 @@ fun LegalScreen(
     val c = PerkTheme.colors
     val body = when (docType) {
         LegalDocType.PRIVACY -> """
-            PerkPulse Privacy Policy
+            Rewardix Privacy Policy
             Hosted at: ${BuildConfig.PRIVACY_POLICY_URL}
 
             1. Data We Collect
             - Account info from your chosen sign-in provider (Google, Facebook, X, or email).
-            - Profile details you create inside PerkPulse (display name, username, icon avatar, region).
+            - Profile details you create inside Rewardix (display name, username, icon avatar, region).
             - Wallet balances, optional ad-view counts, offerwall task status, and redemption history.
             - When live ad SDKs are active, Google Play Advertising ID (AD_ID) may be processed for ad delivery, capping, and fraud prevention subject to your consent.
 
@@ -48,15 +48,15 @@ fun LegalScreen(
             - Web: Request deletion anytime at ${BuildConfig.DELETE_ACCOUNT_URL}.
 
             4. Minimum Age
-            - PerkPulse is intended for users aged 13+ (or the applicable minimum age in your country).
+            - Rewardix is intended for users aged 13+ (or the applicable minimum age in your country).
         """.trimIndent()
 
         LegalDocType.TERMS -> """
-            PerkPulse Terms of Service
+            Rewardix Terms of Service
             Hosted at: ${BuildConfig.TERMS_URL}
 
             1. Two Separate Wallets
-            - App Coins: Earned from optional rewarded ads. Non-monetary, non-transferable, and redeemable ONLY for in-app PerkPulse perks (themes, frames, badges). Cannot be converted to cash or gift cards.
+            - App Coins: Earned from optional rewarded ads. Non-monetary, non-transferable, and redeemable ONLY for in-app Rewardix perks (themes, frames, badges). Cannot be converted to cash or gift cards.
             - Voucher Points: Earned ONLY through authorized Offerwall / survey partners verified via Server-Side Verification (SSV). Redeemable for eligible region-locked digital Google Play recharge codes where available.
 
             2. No Fraud or Automation
@@ -72,10 +72,10 @@ fun LegalScreen(
         LegalDocType.DISCLAIMER -> """
             Policy & Trademark Disclaimer
 
-            - PerkPulse is an independent application created with CodeEra.
-            - PerkPulse is NOT affiliated with, endorsed by, sponsored by, or officially connected with Google LLC, Google Play, Meta Platforms (Facebook), X Corp. (Twitter), or Garena / Free Fire.
+            - Rewardix is an independent application created with CodeEra.
+            - Rewardix is NOT affiliated with, endorsed by, sponsored by, or officially connected with Google LLC, Google Play, Meta Platforms (Facebook), X Corp. (Twitter), or Garena / Free Fire.
             - All trademarks, logos, and brand names belong to their respective owners and are referenced solely for descriptive clarity.
-            - Google AdMob rewarded ads and Unity Ads rewarded video inventory strictly prohibit awarding cash or gift cards; PerkPulse enforces dual-wallet separation in code via PolicyEnforcer.
+            - Google AdMob rewarded ads and Unity Ads rewarded video inventory strictly prohibit awarding cash or gift cards; Rewardix enforces dual-wallet separation in code via PolicyEnforcer.
             - Users are responsible for complying with their local laws, minimum age rules, and third-party store/game terms when using digital recharge codes.
         """.trimIndent()
     }

@@ -202,7 +202,7 @@ fun EarnScreen(
                     }
                 }
                 Text(
-                    text = "Earn +${adConfig.coinsPerRewardedAd} App Coins for themes, frames, and badges inside PerkPulse. Clear opt-in required before every ad.",
+                    text = "Earn +${adConfig.coinsPerRewardedAd} App Coins for themes, frames, and badges inside Rewardix. Clear opt-in required before every ad.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = c.textSecondary
                 )
@@ -332,6 +332,11 @@ fun EarnScreen(
                 }
             }
         }
+
+        com.codeera.perkpulse.ui.components.BannerAdCard(
+            adUnitId = adConfig.bannerAdUnitId,
+            enabled = adConfig.bannerEnabled
+        )
     }
 }
 

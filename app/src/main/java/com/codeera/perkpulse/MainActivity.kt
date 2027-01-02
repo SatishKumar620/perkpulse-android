@@ -12,6 +12,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // Warm up AdMob + UMP consent flow so rewarded & banner ads load promptly.
+        (application as PerkPulseApp).liveAdSdkBridge.ensureAdMobReady(this) {}
         setContent {
             val vm: MainViewModel = viewModel()
             PerkPulseRoot(viewModel = vm)

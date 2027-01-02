@@ -51,6 +51,8 @@ fun AdConfigScreen(
     onSave: (
         activeProvider: AdProviderType,
         testMode: Boolean,
+        bannerEnabled: Boolean,
+        bannerAdUnitId: String,
         dailyCap: Int,
         cooldownSec: Int,
         coinsPerAd: Int,
@@ -63,6 +65,8 @@ fun AdConfigScreen(
     val c = PerkTheme.colors
     var activeProvider by remember(currentConfig) { mutableStateOf(currentConfig.activeRewardedProvider) }
     var testMode by remember(currentConfig) { mutableStateOf(currentConfig.testMode) }
+    var bannerEnabled by remember(currentConfig) { mutableStateOf(currentConfig.bannerEnabled) }
+    var bannerUnitId by remember(currentConfig) { mutableStateOf(currentConfig.bannerAdUnitId) }
     var dailyCap by remember(currentConfig) { mutableStateOf(currentConfig.dailyRewardedAdCap.toString()) }
     var cooldownSec by remember(currentConfig) { mutableStateOf(currentConfig.cooldownSeconds.toString()) }
     var coinsPerAd by remember(currentConfig) { mutableStateOf(currentConfig.coinsPerRewardedAd.toString()) }
@@ -102,7 +106,7 @@ fun AdConfigScreen(
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(
-                text = "Hidden automatically in release builds. Live AdMob (with UMP consent) and Unity Ads SDKs are wired using official test IDs. PolicyEnforcer always blocks them from crediting Voucher Points.",
+                text = "Hidden automatically in release builds. Live AdMob (rewarded + banner with UMP consent) and Unity Ads SDKs are enabled using official test IDs. PolicyEnforcer always blocks them from crediting Voucher Points.",
                 style = MaterialTheme.typography.bodySmall,
                 color = c.textPrimary,
                 modifier = Modifier.padding(14.dp)
@@ -112,10 +116,10 @@ fun AdConfigScreen(
         Text("Primary Rewarded Ad Source (App Coins only)", style = MaterialTheme.typography.titleSmall, color = c.textPrimary)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(
-                AdProviderType.DEMO,
                 AdProviderType.ADMOB,
                 AdProviderType.UNITY_ADS,
-                AdProviderType.APPLOVIN_MAX
+                AdProviderType.APPLOVIN_MAX,
+                AdProviderType.DEMO
             ).forEach { provider ->
                 FilterChip(
                     selected = activeProvider == provider,
@@ -133,18 +137,33 @@ fun AdConfigScreen(
                 .fillMaxWidth()
                 .border(1.dp, c.outline, RoundedCornerShape(16.dp))
         ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text("Test Mode", style = MaterialTheme.typography.titleSmall, color = c.textPrimary)
-                    Text("Keep ON while developing to prevent invalid-traffic bans.", style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
+            Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("Test Mode", style = MaterialTheme.typography.titleSmall, color = c.textPrimary)
+                        Text("Keep ON while developing to prevent invalid-traffic bans.", style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
+                    }
+                    Switch(checked = testMode, onCheckedChange = { testMode = it })
                 }
-                Switch(checked = testMode, onCheckedChange = { testMode = it })
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("Banner Ads (Earn & Redeem)", style = MaterialTheme.typography.titleSmall, color = c.textPrimary)
+                        Text("Labeled Sponsored Advertisement below action buttons.", style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
+                    }
+                    Switch(checked = bannerEnabled, onCheckedChange = { bannerEnabled = it })
+                }
             }
         }
+
+        OutlinedTextField(value = bannerUnitId, onValueChange = { bannerUnitId = it }, label = { Text("AdMob Banner Unit ID") }, singleLine = true, modifier = Modifier.fillMaxWidth())
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(
@@ -203,7 +222,17 @@ fun AdConfigScreen(
                     )
                     put(AdProviderType.OFFERWALL.name, offerwallCfg.copy(apiEndpoint = offerwallEndpoint.trim(), allowsVoucherPoints = true))
                 }
-                onSave(activeProvider, testMode, dailyCap.toIntOrNull() ?: 15, cooldownSec.toIntOrNull() ?: 30, coinsPerAd.toIntOrNull() ?: 25, updatedProviders, urlInput)
+                onSave(
+                    activeProvider,
+                    testMode,
+                    bannerEnabled,
+                    bannerUnitId.trim(),
+                    dailyCap.toIntOrNull() ?: 15,
+                    cooldownSec.toIntOrNull() ?: 30,
+                    coinsPerAd.toIntOrNull() ?: 25,
+                    updatedProviders,
+                    urlInput
+                )
             },
             shape = RoundedCornerShape(14.dp),
             modifier = Modifier

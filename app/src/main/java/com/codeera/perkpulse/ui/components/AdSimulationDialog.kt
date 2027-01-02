@@ -82,7 +82,7 @@ fun PreAdDisclosureDialog(
                         Spacer(Modifier.height(4.dp))
                         Text(
                             text = if (session.rewardWallet == WalletType.APP_COINS) {
-                                "App Coins are non-monetary and can only be used for themes, frames, and badges inside PerkPulse. They cannot be exchanged for cash or gift cards."
+                                "App Coins are non-monetary and can only be used for themes, frames, and badges inside Rewardix. They cannot be exchanged for cash or gift cards."
                             } else {
                                 "In production, Voucher Points are credited strictly via Server-Side Verification (SSV) from an authorized Offerwall partner."
                             },

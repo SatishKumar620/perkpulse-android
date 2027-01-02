@@ -44,6 +44,8 @@ import com.codeera.perkpulse.ui.theme.PerkTheme
 fun RedeemScreen(
     user: UserProfile,
     wallet: WalletState,
+    bannerEnabled: Boolean = true,
+    bannerAdUnitId: String = "ca-app-pub-3940256099942544/6300978111",
     onRedeem: (RewardItem) -> Unit
 ) {
     val c = PerkTheme.colors
@@ -190,6 +192,11 @@ fun RedeemScreen(
                 }
             }
         }
+        Spacer(Modifier.height(4.dp))
+        com.codeera.perkpulse.ui.components.BannerAdCard(
+            adUnitId = bannerAdUnitId,
+            enabled = bannerEnabled
+        )
         Spacer(Modifier.height(8.dp))
     }
 }

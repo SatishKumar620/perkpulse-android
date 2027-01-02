@@ -102,23 +102,19 @@ fun AuthScreen(
         }
 
         Spacer(Modifier.height(10.dp))
-        Box(
+        androidx.compose.foundation.Image(
+            painter = androidx.compose.ui.res.painterResource(id = com.codeera.perkpulse.R.drawable.rewardix_logo),
+            contentDescription = "Rewardix Logo",
             modifier = Modifier
-                .size(76.dp)
-                .clip(RoundedCornerShape(22.dp))
-                .background(Brush.linearGradient(listOf(c.primary, c.secondary))),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.AccountBalanceWallet,
-                contentDescription = "PerkPulse",
-                tint = Color.White,
-                modifier = Modifier.size(38.dp)
-            )
-        }
+                .size(96.dp)
+                .clip(RoundedCornerShape(24.dp))
+                .background(Color.White)
+                .border(1.dp, c.outline, RoundedCornerShape(24.dp))
+                .padding(8.dp)
+        )
         Spacer(Modifier.height(16.dp))
         Text(
-            text = "PerkPulse",
+            text = "Rewardix",
             style = MaterialTheme.typography.headlineLarge,
             color = c.textPrimary
         )

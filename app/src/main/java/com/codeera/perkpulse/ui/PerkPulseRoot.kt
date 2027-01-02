@@ -196,6 +196,8 @@ fun PerkPulseRoot(viewModel: MainViewModel) {
                             MainTab.REDEEM -> RedeemScreen(
                                 user = state.userProfile!!,
                                 wallet = state.wallet,
+                                bannerEnabled = state.adConfig.bannerEnabled,
+                                bannerAdUnitId = state.adConfig.bannerAdUnitId,
                                 onRedeem = viewModel::redeemItem
                             )
                             MainTab.HISTORY -> HistoryScreen(

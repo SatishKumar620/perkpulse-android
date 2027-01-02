@@ -61,7 +61,7 @@ fun OnboardingTourScreen(
         listOf(
             TourSlide(
                 stepLabel = "Step 1 of 4",
-                title = "Welcome to PerkPulse",
+                title = "Welcome to Rewardix",
                 description = "Sign in quickly using Google, Facebook, X, or Email. Create your profile in under a minute with zero bank details required.",
                 highlight = "Fast onboarding with minimal permissions.",
                 icon = Icons.Rounded.VerifiedUser,
@@ -128,20 +128,33 @@ fun OnboardingTourScreen(
             modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Box(
-                modifier = Modifier
-                    .size(104.dp)
-                    .clip(RoundedCornerShape(28.dp))
-                    .background(accent.copy(alpha = 0.14f))
-                    .border(1.5.dp, accent.copy(alpha = 0.35f), RoundedCornerShape(28.dp)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = slide.icon,
-                    contentDescription = slide.title,
-                    tint = accent,
-                    modifier = Modifier.size(52.dp)
+            if (index == 0) {
+                androidx.compose.foundation.Image(
+                    painter = androidx.compose.ui.res.painterResource(id = com.codeera.perkpulse.R.drawable.rewardix_logo),
+                    contentDescription = "Rewardix Logo",
+                    modifier = Modifier
+                        .size(116.dp)
+                        .clip(RoundedCornerShape(28.dp))
+                        .background(Color.White)
+                        .border(1.5.dp, c.outline, RoundedCornerShape(28.dp))
+                        .padding(10.dp)
                 )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .size(104.dp)
+                        .clip(RoundedCornerShape(28.dp))
+                        .background(accent.copy(alpha = 0.14f))
+                        .border(1.5.dp, accent.copy(alpha = 0.35f), RoundedCornerShape(28.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = slide.icon,
+                        contentDescription = slide.title,
+                        tint = accent,
+                        modifier = Modifier.size(52.dp)
+                    )
+                }
             }
             Spacer(Modifier.height(28.dp))
             Text(

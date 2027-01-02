@@ -151,8 +151,8 @@ data class ProviderConfig(
 
 @Serializable
 data class AdConfig(
-    val configVersion: Int = 1,
-    val activeRewardedProvider: AdProviderType = AdProviderType.DEMO,
+    val configVersion: Int = 2,
+    val activeRewardedProvider: AdProviderType = AdProviderType.ADMOB,
     val waterfallOrder: List<AdProviderType> = listOf(
         AdProviderType.ADMOB,
         AdProviderType.UNITY_ADS,
@@ -160,6 +160,8 @@ data class AdConfig(
         AdProviderType.DEMO
     ),
     val activeOfferwallProvider: AdProviderType = AdProviderType.OFFERWALL,
+    val bannerEnabled: Boolean = true,
+    val bannerAdUnitId: String = "ca-app-pub-3940256099942544/6300978111",
     val testMode: Boolean = true,
     val dailyRewardedAdCap: Int = 15,
     val cooldownSeconds: Int = 30,
