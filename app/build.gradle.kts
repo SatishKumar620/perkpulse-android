@@ -21,12 +21,13 @@ android {
             useSupportLibrary = true
         }
 
-        // Replace with your hosted HTTPS pages before publishing to Google Play.
-        buildConfigField("String", "PRIVACY_POLICY_URL", "\"https://example.com/perkpulse/privacy\"")
-        buildConfigField("String", "DELETE_ACCOUNT_URL", "\"https://example.com/perkpulse/delete-account\"")
-        buildConfigField("String", "TERMS_URL", "\"https://example.com/perkpulse/terms\"")
-        // Optional remote JSON endpoint to dynamically switch ad networks/unit IDs without app updates.
-        buildConfigField("String", "REMOTE_AD_CONFIG_URL", "\"\"")
+        // Live HTTPS backend & policy pages hosted on Google Cloud Run (Starter Tier).
+        buildConfigField("String", "BACKEND_API_URL", "\"https://perkpulse-backend-307234191558.asia-southeast1.run.app\"")
+        buildConfigField("String", "PRIVACY_POLICY_URL", "\"https://perkpulse-backend-307234191558.asia-southeast1.run.app/privacy\"")
+        buildConfigField("String", "DELETE_ACCOUNT_URL", "\"https://perkpulse-backend-307234191558.asia-southeast1.run.app/delete-account\"")
+        buildConfigField("String", "TERMS_URL", "\"https://perkpulse-backend-307234191558.asia-southeast1.run.app/terms\"")
+        // Live remote JSON endpoint to dynamically switch ad networks/unit IDs without app updates.
+        buildConfigField("String", "REMOTE_AD_CONFIG_URL", "\"https://perkpulse-backend-307234191558.asia-southeast1.run.app/ad_config.json\"")
         // Keep false in production builds to hide the local Developer Ad Config panel from end users.
         buildConfigField("boolean", "ALLOW_LOCAL_AD_CONFIG_UI", "true")
     }

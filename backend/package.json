@@ -1,0 +1,17 @@
+{
+  "name": "perkpulse-backend",
+  "version": "1.0.0",
+  "description": "PerkPulse backend API (Cloud Run + Firestore + Firebase Auth) with legal pages, remote ad config, and fail-closed SSV webhook.",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "firebase-admin": "^13.0.2"
+  }
+}

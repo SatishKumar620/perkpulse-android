@@ -26,3 +26,7 @@ secrets.properties
 # Logs
 *.log
 hs_err_pid*
+
+# Backend Node dependencies
+backend/node_modules/
+backend/.env*

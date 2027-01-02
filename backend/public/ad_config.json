@@ -1,0 +1,53 @@
+{
+  "configVersion": 1,
+  "activeRewardedProvider": "DEMO",
+  "waterfallOrder": ["ADMOB", "UNITY_ADS", "APPLOVIN_MAX", "DEMO"],
+  "activeOfferwallProvider": "OFFERWALL",
+  "testMode": true,
+  "dailyRewardedAdCap": 15,
+  "cooldownSeconds": 30,
+  "coinsPerRewardedAd": 25,
+  "voucherPointsPerOfferwallTask": 60,
+  "providers": {
+    "ADMOB": {
+      "enabled": true,
+      "appId": "ca-app-pub-3940256099942544~3347511713",
+      "rewardedPlacementId": "ca-app-pub-3940256099942544/5224354917",
+      "apiEndpoint": "",
+      "allowsVoucherPoints": false,
+      "notes": "Google AdMob official test IDs. Rewarded ads strictly credit non-monetary App Coins ONLY."
+    },
+    "UNITY_ADS": {
+      "enabled": true,
+      "appId": "14851",
+      "rewardedPlacementId": "Rewarded_Android",
+      "apiEndpoint": "",
+      "allowsVoucherPoints": false,
+      "notes": "Unity Ads rewarded inventory policy restricts real-world rewards unless written approval is obtained."
+    },
+    "APPLOVIN_MAX": {
+      "enabled": false,
+      "appId": "YOUR_APPLOVIN_SDK_KEY",
+      "rewardedPlacementId": "YOUR_REWARDED_AD_UNIT_ID",
+      "apiEndpoint": "",
+      "allowsVoucherPoints": false,
+      "notes": "Configure via AppLovin MAX dashboard before enabling."
+    },
+    "OFFERWALL": {
+      "enabled": true,
+      "appId": "YOUR_OFFERWALL_APP_ID",
+      "rewardedPlacementId": "default_offerwall",
+      "apiEndpoint": "",
+      "allowsVoucherPoints": true,
+      "notes": "Compliant offerwall/survey partner slot. Requires upgraded project with Secret Manager for live HMAC SSV."
+    },
+    "DEMO": {
+      "enabled": true,
+      "appId": "demo-app",
+      "rewardedPlacementId": "demo-rewarded",
+      "apiEndpoint": "",
+      "allowsVoucherPoints": false,
+      "notes": "Safe local simulator for testing without invalid-traffic risk."
+    }
+  }
+}
